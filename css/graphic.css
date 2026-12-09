@@ -1,0 +1,64 @@
+/* Four genuine compositions share original art and the eight finish identities. */
+.gallery-card.graphic-card{border:0;border-radius:8px;background:var(--graphic-ink)}
+.gallery-card.graphic-card .card-portrait,.gallery-card.graphic-card[data-design] .card-portrait{border-radius:8px;background:var(--graphic-paper)}
+.gallery-card.graphic-card .gallery-scene,.gallery-card.graphic-card .gallery-source-ground,.gallery-card.graphic-card .collector-optics,.gallery-card.graphic-card .gallery-foil-edge,.gallery-card.graphic-card .card-serial,.gallery-card.graphic-card .collector-stars,.gallery-card.graphic-card .collector-class{display:none}
+.gallery-card.graphic-card .graphic-ground{position:absolute;inset:0;z-index:0;overflow:hidden;background:var(--graphic-accent)}
+.graphic-ground i,.graphic-ground b{position:absolute;display:block;pointer-events:none}
+.gallery-card.graphic-card .graphic-word{position:absolute;z-index:1;pointer-events:none;color:var(--graphic-ink);font-family:'Arial Black','Bahnschrift',sans-serif;font-weight:900;line-height:.83;letter-spacing:-.07em;overflow-wrap:anywhere}
+.gallery-card.graphic-card .graphic-header,.gallery-card.graphic-card .graphic-footer{position:absolute;left:7%;right:7%;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:6;font:700 2.1cqw/1.2 var(--font-body);letter-spacing:.07em;color:var(--graphic-ink)}
+.gallery-card.graphic-card .graphic-header{top:4.8%}.gallery-card.graphic-card .graphic-header span{font:500 1.8cqw/1.2 'Bahnschrift',sans-serif;letter-spacing:.1em}
+.gallery-card.graphic-card .graphic-footer{bottom:4.5%;padding-top:3%;border-top:1px solid currentColor;font-size:2.2cqw}
+.gallery-card.graphic-card .graphic-side{position:absolute;z-index:5;max-height:62%;overflow:hidden;writing-mode:vertical-rl;right:4%;top:21%;font:600 2.1cqw/1.3 'Bahnschrift',var(--font-body);letter-spacing:.15em;color:var(--graphic-ink)}
+.gallery-card.graphic-card .collector-frame.front,.gallery-card.graphic-card .gallery-treatment{opacity:.18;z-index:3}
+.gallery-card.graphic-card .collector-metal{opacity:calc(.12 + var(--catch)*.18);z-index:3}
+.gallery-card.graphic-card .collector-film{z-index:4;opacity:calc(var(--catch)*.16);mix-blend-mode:screen}
+.gallery-card.graphic-card .sp-finish{z-index:3;opacity:.25!important}
+.gallery-card.graphic-card .sp-badge,.tile .gallery-card.graphic-card .sp-badge{top:10%;right:7%;color:var(--graphic-ink);background:transparent;border:1px solid currentColor;border-radius:0;padding:3px 5px;backdrop-filter:none;font-size:2.2cqw}
+.gallery-card.graphic-card .card-plate,.tile .gallery-card.graphic-card .card-plate,.gallery-card.graphic-card[data-design="fgo"] .card-plate{left:7%;right:7%;width:86%;bottom:11%;height:13%;padding:0;align-items:flex-start;background:none;gap:3px;text-align:left}
+.gallery-card.graphic-card .card-name h2,.tile .gallery-card.graphic-card .card-name h2,.gallery-card.graphic-card[data-design="fgo"] .card-name h2{font-family:var(--font-body);font-size:8cqw;line-height:1.12;text-align:left;letter-spacing:-.04em;color:var(--graphic-ink);text-shadow:none}
+.gallery-card.graphic-card .card-sub,.tile .gallery-card.graphic-card .card-sub,.gallery-card.graphic-card[data-design="fgo"] .card-sub{font-size:2.7cqw;line-height:1.25;letter-spacing:.06em;color:var(--graphic-ink);text-align:left}
+.gallery-card.graphic-card .rarity{border-radius:0;font-size:2.6cqw;min-width:7%;height:auto;padding:3px;box-shadow:none}
+
+/* Poster: giant cropped type, a single colour disc and a full-height figure. */
+.gallery-card.graphic-card[data-layout="poster"] .graphic-word{left:4%;top:10%;font-size:23cqw;width:90%;opacity:.17;max-height:72%;overflow:hidden}
+.gallery-card.graphic-card[data-layout="poster"] .graphic-ground i{width:108%;height:81%;left:20%;top:16%;border-radius:50%;background:var(--graphic-pop)}
+.gallery-card.graphic-card[data-layout="poster"] .graphic-ground b{left:0;right:0;bottom:0;height:23%;background:var(--graphic-accent)}
+.gallery-card.graphic-card[data-layout="poster"] .collector-art{left:12%;top:12%;width:80%;height:65%;filter:drop-shadow(0 5px 1px #19122b25)}
+.gallery-card.graphic-card[data-layout="poster"] .graphic-side{color:var(--graphic-paper);right:3%}
+.gallery-card.graphic-card[data-layout="poster"] .card-plate{bottom:10.5%;height:13%}
+.gallery-card.graphic-card[data-layout="poster"] .card-name h2{font-weight:900}
+.gallery-card.graphic-card[data-layout="poster"][data-art-route="inset"] .collector-art{left:14%;top:13%;width:74%;height:62%;filter:none;transform:none}
+
+/* Editorial: warm paper, heading above the art and generous typographic margins. */
+.gallery-card.graphic-card[data-layout="editorial"] .graphic-ground{background:var(--graphic-paper)}
+.gallery-card.graphic-card[data-layout="editorial"] .graphic-ground i{left:14%;top:28%;width:79%;height:54%;border-radius:50% 50% 3% 3%;background:var(--graphic-accent)}
+.gallery-card.graphic-card[data-layout="editorial"] .graphic-ground b{left:7%;top:30%;height:53%;width:1px;background:var(--graphic-ink);opacity:.3}
+.gallery-card.graphic-card[data-layout="editorial"] .graphic-word{left:10%;bottom:13.5%;max-width:83%;max-height:13%;font-size:12cqw;opacity:.085;white-space:nowrap}
+.gallery-card.graphic-card[data-layout="editorial"] .card-plate,.tile .gallery-card.graphic-card[data-layout="editorial"] .card-plate{top:10%;bottom:auto;height:19%;left:9%;width:83%;right:8%;justify-content:flex-start}
+.gallery-card.graphic-card[data-layout="editorial"] .card-name h2,.tile .gallery-card.graphic-card[data-layout="editorial"] .card-name h2{font-family:'Noto Serif SC','Source Han Serif SC','SimSun',serif;font-size:8.4cqw;line-height:1.22;font-weight:700}
+.gallery-card.graphic-card[data-layout="editorial"] .card-name{align-items:flex-start}
+.gallery-card.graphic-card[data-layout="editorial"] .card-sub{font-size:2.4cqw;max-width:85%;white-space:normal;max-height:3em;overflow:hidden}
+.gallery-card.graphic-card[data-layout="editorial"] .collector-art{left:13%;top:30%;width:78%;height:54%;filter:drop-shadow(1px 4px 1px #211d3620)}
+.gallery-card.graphic-card[data-layout="editorial"] .graphic-side{right:auto;left:3.1%;top:35%;max-height:42%;font-size:1.8cqw}
+.gallery-card.graphic-card[data-layout="editorial"] .sp-badge{top:auto;bottom:9%;right:7%;font-size:2cqw}
+.gallery-card.graphic-card[data-layout="editorial"] .graphic-footer{font-size:2cqw}
+.gallery-card.graphic-card[data-layout="editorial"] .collector-frame.front{opacity:.09}
+.gallery-card.graphic-card[data-layout="editorial"][data-art-route="inset"] .collector-art{left:17%;top:29%;width:70%;height:55%;filter:none;transform:none}
+
+/* Cut: hard diagonal planes, oversized outlined letters and an offset portrait. */
+.gallery-card.graphic-card[data-layout="cut"] .graphic-ground{background:var(--graphic-pop)}
+.gallery-card.graphic-card[data-layout="cut"] .graphic-ground i{inset:0;background:var(--graphic-accent);clip-path:polygon(0 0,100% 0,0 84%)}
+.gallery-card.graphic-card[data-layout="cut"] .graphic-ground b{inset:0;background:var(--graphic-ink);clip-path:polygon(0 88%,100% 66%,100% 100%,0 100%)}
+.gallery-card.graphic-card[data-layout="cut"] .graphic-word{top:11%;left:-3%;width:106%;font-size:26cqw;color:transparent;-webkit-text-stroke:1px var(--graphic-ink);max-height:45%;overflow:hidden;opacity:.55}
+.gallery-card.graphic-card[data-layout="cut"] .collector-art{left:7%;top:15%;width:85%;height:63%;filter:drop-shadow(3px 5px 0 #12142330)}
+.gallery-card.graphic-card[data-layout="cut"] .graphic-side{color:var(--graphic-paper)}
+.gallery-card.graphic-card[data-layout="cut"] .card-plate,.tile .gallery-card.graphic-card[data-layout="cut"] .card-plate{bottom:10%;height:12%;left:8%;width:85%}
+.gallery-card.graphic-card[data-layout="cut"] .card-name h2,.gallery-card.graphic-card[data-layout="cut"] .card-sub,.gallery-card.graphic-card[data-layout="cut"] .graphic-footer{color:var(--graphic-paper)}
+.gallery-card.graphic-card[data-layout="cut"] .card-name h2{font-size:7.4cqw;font-weight:900;font-style:italic}
+.gallery-card.graphic-card[data-layout="cut"] .collector-frame.front{opacity:.26}
+.gallery-card.graphic-card[data-layout="cut"][data-art-route="inset"] .collector-art{left:14%;top:15%;width:74%;height:61%;filter:none;transform:none}
+
+.gallery-card.graphic-card.original-mode .graphic-ground,.gallery-card.graphic-card.original-mode .graphic-word,.gallery-card.graphic-card.original-mode .graphic-header,.gallery-card.graphic-card.original-mode .graphic-footer,.gallery-card.graphic-card.original-mode .graphic-side{display:none!important}
+.gallery-card.graphic-card.original-mode .collector-art{left:0;top:0;width:100%;height:100%;filter:none;transform:none}
+.layout-strip>span{color:#8560a5}.layout-strip .form-chip.on{background:linear-gradient(110deg,#f9a072,#af68d8);border-color:#d990bb}
+@media(prefers-reduced-motion:reduce){.gallery-card.graphic-card .collector-art{transform:none}}

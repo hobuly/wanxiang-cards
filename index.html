@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f2ff">
+<title>二游万象 · 角色收藏</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238258d4'/%3E%3Cpath d='M32 8l7 17 17 7-17 7-7 17-7-17-17-7 17-7Z' fill='%23fff0be'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/reveal.css">
+<link rel="stylesheet" href="css/atelier.css">
+<link rel="stylesheet" href="css/collector.css">
+<link rel="stylesheet" href="css/carnival.css">
+<link rel="stylesheet" href="css/gallery.css">
+<link rel="stylesheet" href="css/graphic.css">
+<link rel="stylesheet" href="css/materialcoat.css">
+<link rel="stylesheet" href="css/gold-awakening.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H14v-6h-4v6H5.5A1.5 1.5 0 0 1 4 19z"/></symbol>
+    <symbol id="i-binder" viewBox="0 0 24 24"><path d="M4 4.5h6.5v6.5H4zM13.5 4.5H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v2h2.5v2.5A4.5 4.5 0 0 1 15 12h-.6a4.5 4.5 0 0 1-1.9 2.2V17h2.5v2H9v-2h2.5v-2.8A4.5 4.5 0 0 1 9.6 12H9a4.5 4.5 0 0 1-4.5-4.5V5H7zm0 4H6.5v.5A2.5 2.5 0 0 0 7 9.8zm10 0v2.8A2.5 2.5 0 0 0 17.5 7.5V7z"/></symbol>
+    <symbol id="i-market" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3zM8.5 8V6.5a3.5 3.5 0 0 1 7 0V8h-2V6.5a1.5 1.5 0 0 0-3 0V8z"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M11 3.5c1.2 0 2 .7 2 1.7 0 .6-.3 1.1-.8 1.5L11 7.8 9.8 6.7c-.5-.4-.8-.9-.8-1.5 0-1 .8-1.7 2-1.7zm-6 6h5.2v2.2H5zm8.2 0H19v2.2h-5.8zM5 13h5.2v7.5H6.5A1.5 1.5 0 0 1 5 19zm8.2 0H19v6a1.5 1.5 0 0 1-1.5 1.5h-4.3z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.4 3.5c0 .5 0 1-.1 1.4l2 1.6-2 3.4-2.4-1a7.6 7.6 0 0 1-2.4 1.4l-.4 2.6h-4l-.4-2.6a7.6 7.6 0 0 1-2.4-1.4l-2.4 1-2-3.4 2-1.6a7.7 7.7 0 0 1 0-2.8l-2-1.6 2-3.4 2.4 1a7.6 7.6 0 0 1 2.4-1.4L10 3.6h4l.4 2.6a7.6 7.6 0 0 1 2.4 1.4l2.4-1 2 3.4-2 1.6c.1.4.1.9.1 1.4z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 3.6a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zm-1.3 4.9h2.6v7h-2.6z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L12 15.4 7 18.2l1.2-5.6L4 8.8l5.6-.6z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.5v10h-13V10zm2 0h6V8a3 3 0 0 0-6 0z"/></symbol>
+    <symbol id="i-pack" viewBox="0 0 24 24"><path d="M12 2 21 12 12 22 3 12zm0 4.2L6.6 12 12 17.8 17.4 12z"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 2.5h10a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zm5 6.1 1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z"/></symbol>
+    <symbol id="i-stack" viewBox="0 0 24 24"><path d="M6 4h12a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 18 16H6a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 6 4zM4.5 18h15v1.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5z"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.8 9.5H4.8zM4.8 19h14.4v2H4.8z"/></symbol>
+    <symbol id="i-diamond" viewBox="0 0 24 24"><path d="M6.5 3h11L22 9.5 12 21.5 2 9.5z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.3 6.8.8-5 4.7 1.3 6.7L12 17.7 6 21l1.3-6.7-5-4.7 6.8-.8z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 4.8-9 4.8-9-4.8zM3 12.4l9 4.8 9-4.8v2.4l-9 4.8-9-4.8z"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2.6a6.4 6.4 0 1 1 0 12.8 6.4 6.4 0 0 1 0-12.8zm0 2.4 1.6 3 3 1.6-3 1.6-1.6 3-1.6-3-3-1.6 3-1.6z"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M4 19h3v-5H4zm6.5 0h3V9h-3zM17 19h3V5h-3z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 2.6a6.9 6.9 0 1 1 0 13.8 6.9 6.9 0 0 1 0-13.8zm0 2.6a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6zm0 2.6a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z"/></symbol>
+    <symbol id="i-hanger" viewBox="0 0 24 24"><path d="M8 3l4 2 4-2 5 3-2 4-2-1v12H7V9l-2 1-2-4z"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5v2.2a2.3 2.3 0 0 0 0 4.6v2.2a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5v-2.2a2.3 2.3 0 0 0 0-4.6zm6 1v7h1.6v-7z"/></symbol>
+  </defs>
+</svg>
+
+<div class="dim" id="dim" aria-hidden="true"></div>
+<canvas id="gl" class="gl" aria-hidden="true"></canvas>
+<canvas id="fx" class="fx" aria-hidden="true"></canvas>
+
+<div id="frame">
+  <div class="aurora" id="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <canvas id="mouthFx" aria-hidden="true"></canvas>
+  <canvas id="pack3d" aria-hidden="true"></canvas>
+  <main id="main">
+    <!-- 主页 -->
+    <section id="homeView" class="view">
+      <header class="topbar">
+        <button type="button" class="icon-btn" id="settingsBtn" aria-label="设置"><svg class="ico"><use href="#i-gear"/></svg></button>
+        <div class="brand">
+          <span class="brand-en">ORRERY</span>
+          <h1>二游万象</h1>
+          <span class="tagline">把相遇，收进万象</span>
+        </div>
+        <button type="button" class="chip-btn" id="pickerBtn" hidden aria-label="自选卡包">
+          <svg class="ico"><use href="#i-pack"/></svg><span>自选</span><b id="pickerBadge">0</b>
+        </button>
+      </header>
+
+      <div class="level-row">
+        <button type="button" class="level-chip" id="levelInfo" title="查看等级与概率">
+          <b id="levelNum">1</b><span>级</span><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>
+        </button>
+        <div class="level-bar"><span id="levelPips"></span><em id="levelExp"></em></div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="pack-wrap" id="packWrap">
+          <div class="pack" id="pack" role="button" tabindex="0" aria-label="点击开包，或向右拖动封口">
+            <div class="pack-aura"></div>
+            <div class="pack-card" id="packCard">
+              <div class="pack-foil"></div>
+              <div class="pack-crimp top"></div>
+              <div class="pack-crimp bottom"></div>
+              <div class="pack-art">
+                <svg class="pack-emblem" viewBox="0 0 120 120" aria-hidden="true">
+                  <path d="M97.44 60.00 L89.87 62.72 L86.51 64.85 L84.12 66.66 L82.23 68.27 L80.66 69.74 L79.30 71.10 L78.09 72.39 L76.99 73.62 L75.98 74.83 L75.02 76.01 L74.11 77.19 L73.24 78.38 L72.38 79.60 L71.53 80.87 L70.68 82.19 L69.81 83.60 L68.92 85.12 L67.99 86.80 L67.01 88.69 L65.96 90.87 L64.80 93.49 L63.49 96.82 L61.96 101.48 L60.00 112.00 L58.04 101.48 L56.51 96.82 L55.20 93.49 L54.04 90.87 L52.99 88.69 L52.01 86.80 L51.08 85.12 L50.19 83.60 L49.32 82.19 L48.47 80.87 L47.62 79.60 L46.76 78.38 L45.89 77.19 L44.98 76.01 L44.02 74.83 L43.01 73.62 L41.91 72.39 L40.70 71.10 L39.34 69.74 L37.77 68.27 L35.88 66.66 L33.49 64.85 L30.13 62.72 L22.56 60.00 L30.13 57.28 L33.49 55.15 L35.88 53.34 L37.77 51.73 L39.34 50.26 L40.70 48.90 L41.91 47.61 L43.01 46.38 L44.02 45.17 L44.98 43.99 L45.89 42.81 L46.76 41.62 L47.62 40.40 L48.47 39.13 L49.32 37.81 L50.19 36.40 L51.08 34.88 L52.01 33.20 L52.99 31.31 L54.04 29.13 L55.20 26.51 L56.51 23.18 L58.04 18.52 L60.00 8.00 L61.96 18.52 L63.49 23.18 L64.80 26.51 L65.96 29.13 L67.01 31.31 L67.99 33.20 L68.92 34.88 L69.81 36.40 L70.68 37.81 L71.53 39.13 L72.38 40.40 L73.24 41.62 L74.11 42.81 L75.02 43.99 L75.98 45.17 L76.99 46.38 L78.09 47.61 L79.30 48.90 L80.66 50.26 L82.23 51.73 L84.12 53.34 L86.51 55.15 L89.87 57.28 L97.44 60.00 Z"/>
+                  <circle cx="60" cy="60" r="11" class="e-core"/>
+                </svg>
+                <div class="pack-label" id="packLabel"></div>
+                <div class="pack-sub">点击撕开</div>
+              </div>
+              <div class="pack-sheen"></div>
+              <div class="pack-seal" id="packSeal"><span></span></div>
+            </div>
+          </div>
+          <span class="pile-count" id="pileCount">×0</span>
+        </div>
+        <p class="stage-hint" id="stageHint"></p>
+        <p class="stage-meta" id="stageMeta"></p>
+        <div class="tray" id="tray" role="list"></div>
+      </div>
+
+      <div class="cta-row">
+        <button type="button" class="btn ghost" id="toMarketBtn">去市场领包</button>
+        <button type="button" class="btn primary" id="batchBtn" hidden>连抽</button>
+      </div>
+    </section>
+
+    <!-- 结果 -->
+    <section id="resultView" class="view" hidden>
+      <div class="result-top">
+        <button type="button" class="btn ghost small" id="resultBack"><svg class="ico"><use href="#i-chev-l"/></svg>返回</button>
+        <div class="result-actions">
+          <button type="button" class="icon-btn" id="favoriteBtn" aria-label="收藏"><svg class="ico"><use href="#i-heart"/></svg></button>
+          <button type="button" class="icon-btn" id="shareBtn" aria-label="生成礼物码"><svg class="ico"><use href="#i-share"/></svg></button>
+        </div>
+      </div>
+      <div class="rarity-word" id="rarityWord" aria-hidden="true"></div>
+      <div class="collection-heading" id="collectionHeading"><span>THE COLLECTION</span><h2>本次收录</h2><p>每一次相遇，都值得珍藏。</p></div>
+      <div class="result-cards" id="resultCards"></div>
+      <div class="result-foot">
+        <p class="result-note" id="resultNote"></p>
+        <div class="cta-row">
+          <button type="button" class="btn primary" id="againBtn">下一包</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 图鉴 -->
+    <section id="binderView" class="view" hidden>
+      <header class="view-head">
+        <h2>图鉴</h2>
+        <p class="counts" id="binderCounts"></p>
+      </header>
+      <div class="tabs" id="binderTabs">
+        <button type="button" data-mode="cards" aria-pressed="true">角色</button>
+        <button type="button" data-mode="fav" aria-pressed="false">已收藏</button>
+        <button type="button" data-mode="sets" aria-pressed="false">收藏集</button>
+      </div>
+      <div class="filters" id="binderFilters">
+        <input type="search" id="binderSearch" placeholder="搜索角色名或游戏">
+        <select id="binderGame"></select>
+        <select id="binderSort"></select>
+        <button type="button" id="binderOnlyOwned" class="toggle" aria-pressed="true">只看已解锁</button>
+        <button type="button" id="specialOverviewBtn" class="toggle">特殊卡</button>
+      </div>
+      <div class="tier-filter" id="tierFilter"></div>
+      <div class="binder-list" id="binderList"></div>
+      <div class="pager" id="binderPager" hidden></div>
+    </section>
+
+    <!-- 成就 -->
+    <section id="trophyView" class="view" hidden>
+      <header class="view-head">
+        <div>
+          <h2>成就</h2>
+          <p class="counts" id="trophyCounts"></p>
+        </div>
+        <button type="button" class="claim" id="claimAllBtn" hidden>一键领取</button>
+      </header>
+      <div class="trophy-list" id="trophyList"></div>
+    </section>
+
+    <!-- 市场 -->
+    <section id="marketView" class="view" hidden>
+      <header class="view-head">
+        <h2>市场</h2>
+        <p class="counts" id="marketTimer"></p>
+      </header>
+      <div class="market-free" id="marketFree"></div>
+      <h3 class="sub-head">货架</h3>
+      <div class="market-grid" id="marketGrid"></div>
+      <h3 class="sub-head">星屑兑换</h3>
+      <div class="market-exchange" id="marketExchange"></div>
+    </section>
+
+    <!-- 礼物 -->
+    <section id="giftView" class="view" hidden>
+      <header class="view-head">
+        <h2>礼物</h2>
+        <p class="counts" id="giftCounts"></p>
+      </header>
+      <div class="gift-box">
+        <p>在图鉴里打开任意角色卡，点「生成礼物码」可以得到一串密封码和分享图；把码发给朋友，对方在这里兑换就能收到同款卡包。</p>
+        <label class="field"><span>兑换码</span><input type="text" id="giftInput" placeholder="粘贴 25 位礼物码" autocomplete="off"></label>
+        <button type="button" class="btn primary" id="giftRedeem">兑换</button>
+        <p class="gift-msg" id="giftMsg"></p>
+      </div>
+      <div class="gift-guide">
+        <h3 class="sub-head">怎么用</h3>
+        <ol class="gift-steps">
+          <li><b>在图鉴里挑一张卡</b><span>打开角色详情，点右上角的礼物图标，生成 25 位密封码和一张分享图。</span></li>
+          <li><b>把码发给朋友</b><span>码里带着角色信息，对方不需要加好友，拿到就能兑。</span></li>
+          <li><b>对方在礼物页兑换</b><span>粘贴码即可收到同款卡包，兑换有 3 分钟冷却。</span></li>
+        </ol>
+        <p class="mini-note">礼物码不含任何设备信息，也不联网校验，断网也能兑换。</p>
+      </div>
+      <div class="gift-box danger-box">
+        <h3 class="sub-head">存档</h3>
+        <p>清空本机存档：已收录角色、皮肤、星屑、等级与卡包全部回到初始状态，无法撤销。</p>
+        <button type="button" class="btn danger" id="clearSaveBtn">清除存档</button>
+      </div>
+    </section>
+  </main>
+
+  <nav id="dock" aria-label="主导航">
+    <button type="button" data-tab="home" id="homeButton"><svg class="ico"><use href="#i-home"/></svg><span>主页</span></button>
+    <button type="button" data-tab="binder" id="binderButton"><svg class="ico"><use href="#i-binder"/></svg><span>图鉴</span></button>
+    <button type="button" data-tab="trophy" id="trophyButton"><svg class="ico"><use href="#i-trophy"/></svg><span>成就</span><i class="badge" id="trophyBadge" hidden></i></button>
+    <button type="button" data-tab="market" id="marketButton"><svg class="ico"><use href="#i-market"/></svg><span>市场</span><i class="badge" id="marketBadge" hidden></i></button>
+    <button type="button" data-tab="gift" id="giftButton"><svg class="ico"><use href="#i-gift"/></svg><span>礼物</span></button>
+  </nav>
+
+  <div id="dialog" class="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <div class="dialog-body">
+      <div class="dialog-head"><h2 id="dialogTitle"></h2><button type="button" class="icon-btn" id="dialogClose" aria-label="关闭"><svg class="ico"><use href="#i-close"/></svg></button></div>
+      <div class="dialog-content" id="dialogContent"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast" hidden role="status"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/gold-cards.js"></script>
+<script src="js/cardprofiles.js"></script>
+<script src="js/metalpbr.js"></script>
+<script src="js/reliefcard.js"></script>
+<script src="js/universal-metal.js"></script>
+<script src="js/materialcoat.js"></script>
+<script src="js/special.js"></script>
+<script src="js/core.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/packart.js"></script>
+<script src="js/packmaps.js"></script>
+<script src="js/pack3d.js"></script>
+<script src="js/share.js"></script>
+<script src="js/gold-entrance.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/offline.js"></script>
+</body>
+</html>

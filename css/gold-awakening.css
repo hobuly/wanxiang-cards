@@ -1,0 +1,57 @@
+/* Preload approved artwork while keeping the first reveal an ordinary UR. */
+.material-card.approved-relief.craft-pending .relief-base,.material-card.approved-relief.craft-pending .relief-relight{visibility:hidden!important}
+.material-card.approved-relief.craft-pending .card-portrait>img:not(.relief-base),.material-card.approved-relief.craft-pending .card-plate,.material-card.approved-relief.craft-pending .card-scrim,.material-card.approved-relief.craft-pending .card-form{visibility:visible!important}
+.material-card.approved-relief.craft-pending .card-portrait>img:not(.relief-base){filter:none!important}
+.material-card.craft-pending .material-badge{visibility:hidden!important}
+.material-card.approved-relief.gold-awakening .card-portrait>img:not(.relief-base){visibility:visible!important;filter:none!important}
+.material-card.approved-relief.gold-awakening .card-portrait{background:radial-gradient(ellipse at 35% 22%,#fff,#ede9fa)!important}
+.material-card.approved-relief .card-lock{display:none!important}
+.gold-awakening .relief-base,.gold-awakening .relief-relight{animation:gold-emerge 1s cubic-bezier(.2,.65,.25,1) both}
+.sequence-stage[data-phase="transmuting"] .reveal-light{background:radial-gradient(ellipse,#fff6c1 0%,#f4c85a66 35%,transparent 70%)}
+.sequence-stage[data-phase="transmuting"] .craft-found{color:#b57916;text-shadow:0 0 15px #ffe097}
+@keyframes gold-emerge{0%{clip-path:inset(100% 0 0)}100%{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){.gold-awakening .relief-base,.gold-awakening .relief-relight{animation:none}}
+body:has(#dialog:not([hidden]))>.gold-lab{visibility:hidden;pointer-events:none}
+.gold-lab{position:relative;z-index:30;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:#27222e;color:#f4e5be;padding:10px 14px;font:13px/1.5 system-ui,sans-serif}.gold-lab b{font-weight:600}.gold-lab button{border:1px solid #b99a5d;background:#483c28;color:#fff0ca;border-radius:8px;padding:7px 12px;cursor:pointer}.gold-lab small{color:#d1c2a5}.gold-lab [hidden]{display:none!important}
+
+body.opening-cards:has(.gold-ceremony){background:#0c1015;overflow-x:clip}
+body.opening-cards:has(.gold-result .gold-ceremony) .gold-lab{opacity:.3}
+.gold-ceremony .result-card-wrap{isolation:isolate;filter:none!important}
+.gold-ceremony .result-card-wrap>.card3d{position:relative;z-index:2}
+.gold-ceremony .reveal-light{visibility:hidden}
+.gold-celebration{position:absolute;inset:0;pointer-events:none;z-index:0}
+.gold-light-field{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.gold-edge{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;z-index:3;fill:none;stroke:#e9c280;stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 3px #eab56788)}
+.gold-ceremony .card3d::before,.gold-ceremony .card3d::after{display:none!important}
+.gold-ceremony .craft-found{color:#efd6a6!important;font-weight:500;font-size:19px;letter-spacing:.3em;text-shadow:none}
+body:has(.gold-ceremony) #revealControls{bottom:max(20px,env(safe-area-inset-bottom,0px));padding:8px 14px;gap:12px}
+.gold-ceremony .card3d-tilt{transition:none!important}
+.gold-ceremony .relief-base,.gold-ceremony .relief-relight{will-change:clip-path;transform:translateZ(0)}
+.gold-ceremony .gold-awakening .relief-base,.gold-ceremony .gold-awakening .relief-relight{animation-duration:.6s}
+@media(prefers-reduced-motion:reduce){.gold-celebration{display:none}}
+
+/* Layout uses each IP's composition; full background artwork has no inset mat. */
+.card[data-game]:not(.special-card) .card-portrait{aspect-ratio:var(--card-ratio,.75)}
+.card3d:has(.card[data-game]:not(.special-card)){aspect-ratio:var(--card-ratio,.75)}
+.card3d:has(.card[data-game]:not(.special-card)) .face-front>.card{aspect-ratio:var(--card-ratio,.75)}
+.card3d:has(.card[data-game]:not(.special-card)) .face-front>.card>.card-portrait{aspect-ratio:var(--card-ratio,.75)}
+.card3d:has(.card[data-game]:not(.special-card)) .card3d-inner{aspect-ratio:var(--card-ratio,.75)}
+.card.full-art:not(.special-card) .card-portrait>img{inset:0;width:100%;height:80%;object-fit:contain;filter:none}
+.card:not(.special-card) .portrait-vector{position:absolute;inset:0;width:100%;height:80%;overflow:hidden}
+.card:not(.special-card) .portrait-vector image{filter:none}
+.tile .card.full-art:not(.special-card) .card-portrait>img,.tile .card:not(.special-card) .portrait-vector{height:76%}
+.tile .card:not(.special-card) .card-portrait{aspect-ratio:var(--tile-ratio,.57)}
+#resultView{width:100%;min-width:0}
+#resultCards.multi{display:grid;width:100%;max-width:780px;min-width:0;box-sizing:border-box;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;margin:0 auto;min-height:0;align-items:start;padding:20px 4px}
+#resultCards.multi .tile{display:block;min-width:0;width:100%;max-width:100%;justify-self:stretch;box-sizing:border-box;transform:none;grid-column:auto;background:none;padding:0;border:0}
+#resultCards.multi .tile:last-child{width:100%;grid-column:auto;justify-self:stretch}
+#resultCards.multi .card3d,#resultCards.multi .card3d-tilt,#resultCards.multi .card3d-inner{width:100%;min-width:0}
+#resultCards.multi .flag{white-space:nowrap;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;font-size:10px}
+#resultCards.multi .card-name{min-width:0}
+#resultCards.multi .card-name h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+#resultCards.multi .card-sub{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#resultCards.multi .card-serial,#resultCards.multi .card-form{font-size:8px;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sequence-stage:has(.card[data-game]:not(.special-card)) .result-one{aspect-ratio:auto}
+@media(min-width:700px){#resultCards.multi{grid-template-columns:repeat(3,minmax(0,1fr))}#resultCards.multi[data-count="2"]{max-width:560px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){#resultCards.multi.many{grid-template-columns:repeat(4,minmax(0,1fr))}}
+

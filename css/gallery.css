@@ -1,0 +1,72 @@
+/* Every scene and optical ornament is the original generated PNG used in design proofs. */
+.gallery-card{--light-x:50%;--light-y:35%;--light-angle:125deg;--catch:.34;container-type:inline-size;background:#15244e;border:1px solid #d7d6ec;border-radius:12px;box-shadow:0 18px 32px -20px #33265b9e,0 1px 4px #5b478d35;isolation:isolate;overflow:hidden}
+.gallery-card .card-portrait,.gallery-card[data-finish] .card-portrait,.gallery-card[data-design="fgo"] .card-portrait{aspect-ratio:3/4;position:relative;background:#14264d;isolation:isolate;border-radius:10px;overflow:hidden}
+.gallery-card .card-portrait::before{display:none}.gallery-card .card-portrait .gallery-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;filter:none;transition:none;z-index:0;pointer-events:none}
+.tile .gallery-card .gallery-scene{inset:0;width:100%;height:100%;object-fit:fill;filter:none}.gallery-source-ground{position:absolute;inset:0;background:#d7dceb}
+.gallery-card .collector-art,.gallery-card[data-wide="true"] .collector-art{position:absolute;left:3%;top:3.5%;width:94%;height:84.5%;z-index:2;transform:translate(var(--art-x),var(--art-y));filter:drop-shadow(0 4px 2px #0d1c3845);pointer-events:none}
+.gallery-card .collector-art-svg{width:100%;height:100%;display:block;overflow:visible}.gallery-card .collector-art-svg image{filter:none}
+.gallery-card .collector-frame.front,.tile .gallery-card .collector-frame.front{inset:0;width:100%;height:100%;object-fit:fill;z-index:4;transform:none;filter:none;-webkit-mask-image:none;mask-image:none;pointer-events:none}
+.gallery-card .collector-optics{inset:0;z-index:1;opacity:calc(.05 + var(--catch)*.1);mix-blend-mode:screen;pointer-events:none}
+.gallery-card .collector-metal{inset:0;z-index:5;background:linear-gradient(var(--light-angle),transparent 28%,#a0f4ff 41%,#ffe9b3 46%,#e6b2ff 51%,transparent 66%);mix-blend-mode:screen;opacity:calc(var(--catch)*.32);-webkit-mask-image:var(--frame-url);mask-image:var(--frame-url);-webkit-mask-size:100% 100%;mask-size:100% 100%;pointer-events:none}
+.gallery-card .collector-film{inset:0;z-index:3;clip-path:none;opacity:calc(var(--catch)*.12);background:linear-gradient(var(--light-angle),transparent 34%,#b7efff44 42%,#ffffff99 46%,#eb9bff33 49%,transparent 56%);mix-blend-mode:screen;pointer-events:none}
+.gallery-card .sp-finish{display:block!important;inset:0;z-index:3;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 34% 36% at 50% 42%,transparent 70%,#000 120%);mask-image:radial-gradient(ellipse 34% 36% at 50% 42%,transparent 70%,#000 120%);opacity:.5;pointer-events:none}
+.gallery-card .sp-finish::before{display:none}.gallery-card .foil-surface{display:block;width:100%;height:100%;overflow:hidden;filter:none}.gallery-card .foil-geometry{opacity:.4}.gallery-card .foil-dust{opacity:calc(.25 + var(--catch)*.5)}
+.gallery-card .foil-geometry{display:none}.gallery-card .foil-dust{opacity:calc(.2 + var(--catch)*.45)}
+.gallery-card .gallery-foil-edge{position:absolute;inset:5px;z-index:5;border:1px solid #fff7;border-radius:7px;box-shadow:inset 0 0 0 1px #7891b52b;pointer-events:none}
+.gallery-card .card-plate,.tile .gallery-card .card-plate{position:absolute;left:0;right:0;bottom:0;width:100%;height:13.2%;padding:4% 5% 3%;z-index:7;align-items:flex-start;justify-content:center;gap:2px;border:none;border-radius:0;background:linear-gradient(0deg,#15274ff5,#183564de 72%,#18356400);box-shadow:none;transform:none;text-align:left}
+.gallery-card .card-name{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap}
+.gallery-card .card-name h2,.tile .gallery-card .card-name h2{flex:1;margin:0;color:#fff;font:700 clamp(11px,6cqw,23px)/1.2 var(--font-body);letter-spacing:.02em;white-space:normal;overflow-wrap:anywhere;text-align:left;text-shadow:0 1px 2px #101b3555}
+.gallery-card .card-sub,.tile .gallery-card .card-sub{font:400 clamp(6px,2.7cqw,10px)/1.3 var(--font-body);letter-spacing:.06em;color:#dbe8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;opacity:1;margin:0;text-align:left}
+.gallery-card .rarity{min-width:23px;height:17px;border:1px solid #fff4;opacity:1;box-shadow:0 2px 7px #12234633;font-size:8px;border-radius:4px;flex:none}
+.gallery-card .sp-badge,.tile .gallery-card .sp-badge{top:4%;right:4%;z-index:7;font:600 clamp(5px,2.5cqw,9px)/1.1 var(--font-body);background:#172d5673;color:#fff;border:1px solid #ffffff80;border-radius:4px;padding:4px 5px;backdrop-filter:blur(5px);box-shadow:0 2px 6px #061d3520}
+.gallery-card .card-serial,.tile .gallery-card .card-serial{top:4%;left:4%;z-index:7;font:500 clamp(5px,2.1cqw,8px)/1.1 var(--font-body);color:#fff;background:#172d5666;border-radius:3px;padding:4px 5px;letter-spacing:.04em;text-shadow:none}
+.tile .gallery-card .card-name h2,.result-cards.multi.many .gallery-card .card-name h2{font-size:clamp(7px,5.4cqw,12px)}.tile .gallery-card .card-sub{font-size:clamp(5px,2.6cqw,8px)}.tile .gallery-card .rarity{min-width:15px;height:12px;font-size:6px;padding:0 2px}
+.tile .gallery-card .sp-badge,.tile .gallery-card .card-serial{padding:2px 3px}
+
+/* Eight recognisable prints; the generated overlays are not recoloured copies. */
+.gallery-card[data-finish="gold"] .gallery-foil-edge{border:2px solid #ffe7a6;box-shadow:inset 0 0 0 1px #a27434,inset 0 0 0 4px #ffedb547}
+.gallery-card[data-finish="gold"] .sp-finish{mix-blend-mode:normal;opacity:.67}.gallery-card[data-finish="gold"] .foil-geometry{opacity:.9}.gallery-card[data-finish="gold"] .card-plate{background:linear-gradient(0deg,#3f3128f5,#5c493bce 72%,transparent)}
+.gallery-card[data-finish="prism"] .sp-finish{opacity:.35}.gallery-card[data-finish="prism"] .gallery-foil-edge{border-color:#d0edff99}.gallery-card[data-finish="prism"] .foil-geometry{opacity:.45}
+.gallery-card[data-finish="laser"] .gallery-foil-edge{border:2px solid #76f4ff;box-shadow:0 0 0 1px #db9aff,inset 0 0 0 2px #f9c0ef88}.gallery-card[data-finish="laser"] .foil-geometry{opacity:.55}.gallery-card[data-finish="laser"] .collector-film{opacity:calc(var(--catch)*.22)}
+.gallery-card[data-finish="relief"] .gallery-foil-edge{border:3px double #eef3ff;box-shadow:inset 1px 2px 2px #7885b4,0 0 0 1px #c1b9db}.gallery-card[data-finish="relief"] .sp-finish{mix-blend-mode:normal;opacity:.68}.gallery-card[data-finish="relief"] .foil-geometry{opacity:.8}
+.gallery-card[data-finish="seal"] .gallery-foil-edge{border-color:#e9cbff;inset:8px;border-radius:0}.gallery-card[data-finish="seal"] .foil-geometry{opacity:calc(.1 + var(--catch)*.8)}.gallery-card[data-finish="seal"] .card-plate{padding-left:8%;background:linear-gradient(90deg,#301d58ed,#301d5890,transparent)}
+.gallery-card[data-finish="gloss"] .sp-finish{opacity:.3}.gallery-card[data-finish="gloss"] .foil-geometry{opacity:.3}.gallery-card[data-finish="gloss"] .collector-film{opacity:calc(var(--catch)*.26);background:linear-gradient(var(--light-angle),transparent 34%,#fff1 42%,#fff9 46%,transparent 50%)}
+.gallery-card[data-finish="pearl"] .gallery-foil-edge{border-color:#ffe4f5;box-shadow:inset 0 0 0 1px #bde9f8}.gallery-card[data-finish="pearl"] .foil-geometry{opacity:.2}.gallery-card[data-finish="pearl"] .collector-film{opacity:calc(var(--catch)*.15)}
+.gallery-card[data-finish="gold"] .collector-frame.front{filter:sepia(.75) saturate(1.6)}.gallery-card[data-finish="relief"] .collector-frame.front{filter:saturate(.12) brightness(1.13)}
+.gallery-card[data-finish="lentic"] .foil-view-a{opacity:var(--foil-a,.5)}.gallery-card[data-finish="lentic"] .foil-view-b{opacity:var(--foil-b,.5)}.gallery-card[data-finish="lentic"] .foil-geometry{opacity:.6}.gallery-card[data-finish="lentic"] .sp-finish{opacity:.45}
+
+/* Sources with their own complete background retain their entire original rectangle. */
+.gallery-card[data-design="inset"] .collector-art{left:0;top:0;width:100%;height:86.8%;filter:none;transform:none}.gallery-card[data-design="inset"] .collector-frame.front{opacity:.65}
+.gallery-card[data-design="fgo"] .collector-art{left:5.5%;top:5.5%;width:89%;height:79.5%;filter:none;transform:none}
+.gallery-card[data-design="fgo"] .collector-frame.front,.tile .gallery-card[data-design="fgo"] .collector-frame.front{inset:0;width:100%;height:100%;filter:none;opacity:1;object-fit:fill}
+.gallery-card[data-design="fgo"] .gallery-source-ground{background:#141f47}
+.gallery-card[data-design="fgo"] .card-plate,.tile .gallery-card[data-design="fgo"] .card-plate{left:12%;right:12%;width:76%;bottom:3.5%;height:7.6%;padding:0 2%;align-items:center;justify-content:center;background:none;border:0;border-radius:0;gap:2px;box-shadow:none;text-align:center}
+.gallery-card[data-design="fgo"] .card-name h2,.tile .gallery-card[data-design="fgo"] .card-name h2{text-align:center;color:#fff0bf;font-size:clamp(9px,4.8cqw,18px);line-height:1.2}
+.gallery-card[data-design="fgo"] .card-sub{color:#e3d8b7;font-size:clamp(5px,2.4cqw,9px);text-align:center;letter-spacing:.04em}
+.gallery-card[data-design="fgo"] .collector-class{left:30%;width:40%;bottom:16.4%;z-index:7;color:#fff2b0;font-size:clamp(6px,2.8cqw,11px);text-shadow:0 1px 3px #111;border-radius:4px;background:#131e4659;padding:2px;line-height:1}
+.gallery-card[data-design="fgo"] .collector-stars{top:6%;left:27%;width:46%;z-index:7;font-size:clamp(8px,3.5cqw,13px);color:#ffe69a;text-shadow:0 1px 3px #19122f;letter-spacing:.1em}
+.gallery-card[data-design="fgo"] .sp-badge{top:10.5%;right:7%;font-size:clamp(5px,2.1cqw,8px);background:#15224b7a;color:#ffe5ac}
+.gallery-card[data-design="fgo"] .gallery-foil-edge{display:none}.gallery-card[data-design="fgo"] .sp-finish{opacity:.4;-webkit-mask-image:radial-gradient(ellipse 42% 40% at 50% 43%,transparent 90%,#000 120%);mask-image:radial-gradient(ellipse 42% 40% at 50% 43%,transparent 90%,#000 120%)}
+.gallery-card[data-design="fgo"][data-finish="relief"] .collector-frame.front{filter:saturate(.25) brightness(1.15)}.gallery-card[data-design="fgo"][data-finish="prism"] .collector-metal{opacity:calc(.15 + var(--catch)*.4)}
+.gallery-card[data-design="fgo"] .collector-film{opacity:calc(var(--catch)*.06)}
+
+/* Reversible source view, including all opaque source-image edges. */
+.gallery-card.original-mode .collector-art{left:0;top:0;width:100%;height:100%;filter:none;transform:none}
+.gallery-card.original-mode .gallery-scene,.gallery-card.original-mode .gallery-overlay,.gallery-card.original-mode .gallery-foil-edge,.gallery-card.original-mode .collector-optics,.gallery-card.original-mode .collector-metal,.gallery-card.original-mode .collector-film,.gallery-card.original-mode .sp-finish,.gallery-card.original-mode .card-plate,.gallery-card.original-mode .sp-badge,.gallery-card.original-mode .card-serial,.gallery-card.original-mode .collector-stars,.gallery-card.original-mode .collector-class{display:none!important}
+.gallery-card.original-mode .card-portrait,.gallery-card.original-mode .gallery-source-ground{background:#f2eff8}
+.scene-strip{padding-top:4px}.scene-strip>span{color:#9b7eb0}.scene-strip .form-chip.on{background:linear-gradient(120deg,#7b6be2,#5286d6);border-color:#8d83de}
+@media(prefers-reduced-motion:reduce){.gallery-card .collector-art{transform:none}.gallery-card .collector-film{opacity:.05}}
+
+/* Independent production ornaments and angle-dependent double print. */
+.gallery-card .card-portrait .gallery-scene-alt{opacity:var(--foil-b,.5)}
+.gallery-card[data-finish="gold"] .collector-frame.front,.gallery-card[data-finish="relief"] .collector-frame.front{filter:none}
+.gallery-card[data-finish="seal"] .card-plate{height:13.2%;padding-left:5%;background:linear-gradient(0deg,#301d58f2,#301d5890 72%,transparent)}
+.gallery-card[data-finish="gloss"] .collector-frame.front{opacity:calc(.16 + var(--catch)*.5)}
+.gallery-card[data-finish="pearl"] .collector-frame.front{filter:hue-rotate(-20deg) saturate(.62) brightness(1.2);opacity:.8}
+.gallery-card[data-finish="laser"] .collector-frame.front{filter:saturate(1.25)}
+.gallery-card[data-finish="lentic"] .foil-geometry{display:block}
+.gallery-card[data-finish="lentic"] .sp-finish{opacity:.24}
+.gallery-card .gallery-treatment{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:3;opacity:.72;pointer-events:none}
+.gallery-card[data-design="fgo"][data-finish="relief"] .collector-frame.front{filter:saturate(.25) brightness(1.12)}
+.gallery-card.original-mode .gallery-treatment{display:none!important}
+.gallery-card[data-design="inset"][data-scene]:not([data-scene=""]) .collector-art{left:6%;top:5%;width:88%;height:79%;filter:none;transform:none}

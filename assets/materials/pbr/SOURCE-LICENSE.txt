@@ -1,0 +1,6 @@
+PBR material maps from ambientCG.com, licensed under CC0 1.0 Universal.
+https://docs.ambientcg.com/license/
+Foil002: https://ambientcg.com/view?id=Foil002
+Metal048C: https://ambientcg.com/view?id=Metal048C
+Metal009: https://ambientcg.com/view?id=Metal009
+Only unmodified NormalGL and Roughness maps are included. No external requests are made at runtime.
