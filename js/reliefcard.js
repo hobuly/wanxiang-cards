@@ -112,7 +112,7 @@
    return e;
   };
   const release=e=>{if(!e||--e.refs>0)return;if(textures.get(e.url)===e)textures.delete(e.url);e.ready.then(()=>gl.deleteTexture(e.texture),()=>{});};
-  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();failed=true;for(const o of live){o.canvas.hidden=true;o.host.dataset.reliefState='static';}});
+  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();failed=true;for(const o of live){o.ready=false;o.relightUnavailable=true;o.canvas.hidden=true;o.host.dataset.reliefState='static';o.host.dataset.reliefNormal='unavailable';if(o.artReady)o.status.hidden=true;}});
   return {canvas,gl,uniforms,textures,acquire,release};
  }
  function recipe(host,finish){
@@ -127,27 +127,37 @@
   const canvas=document.createElement('canvas');canvas.className='relief-relight';canvas.setAttribute('aria-hidden','true');canvas.hidden=true;
   const status=document.createElement('button');status.type='button';status.className='relief-recovery';status.setAttribute('aria-live','polite');
   portrait.append(base,canvas,status);host.classList.add('approved-relief');host.dataset.reliefArt='loading';host.dataset.reliefState='loading';
-  const obj={approved:true,host,p:portrait,base,canvas,status,ctx:canvas.getContext('2d'),finish,ready:false,artReady:false,disposed:false,loads:new Set(),x:.14,y:-.10,light:0};live.add(obj);
+  const obj={approved:true,host,p:portrait,base,canvas,status,ctx:canvas.getContext('2d'),finish,ready:false,artReady:false,normalReady:false,normalImage:new Image(),relightUnavailable:false,disposed:false,loads:new Set(),x:.14,y:-.10,light:0};live.add(obj);
   obj.urls=[r.base,r.normal].map(n=>new URL(root+n,document.baseURI).href);
   obj.retry=()=>{
-   if(obj.disposed)return Promise.resolve();if(obj.loading)return obj.readyPromise;
-   obj.loading=true;status.hidden=false;status.disabled=true;status.textContent='黄金卡面加载中…';host.dataset.reliefArt='loading';
-   obj.artPromise=loadImage(base,obj.urls[0],obj).then(()=>{
+   if(obj.disposed)return Promise.resolve();if(obj.loading||obj.ready||obj.artReady&&obj.relightUnavailable)return obj.readyPromise;
+   obj.loading=true;status.hidden=false;status.disabled=true;status.textContent=obj.artReady?'动态光照加载中…':'黄金卡面加载中…';host.dataset.reliefState='loading';
+   if(!obj.artReady)host.dataset.reliefArt='loading';
+   obj.artPromise=obj.artReady?Promise.resolve():loadImage(base,obj.urls[0],obj).then(()=>{
     if(obj.disposed)return;
-    obj.artReady=true;base.hidden=false;host.dataset.reliefArt='ready';status.hidden=true;
+    obj.artReady=true;base.hidden=false;host.dataset.reliefArt='ready';
    });
    obj.readyPromise=(async()=>{
     try{
      await obj.artPromise;if(obj.disposed)return;
-     if(failed||!obj.ctx){host.dataset.reliefState='static';return;}
-     try{if(!gpu)gpu=init();}catch(error){failed=true;host.dataset.reliefState='static';return;}
-     obj.entries=[gpu.acquire(obj.urls[0],base),gpu.acquire(obj.urls[1])];
+     if(failed||!obj.ctx){obj.relightUnavailable=true;host.dataset.reliefState='static';host.dataset.reliefNormal='unavailable';status.hidden=true;return;}
+     try{if(!gpu)gpu=init();}catch(error){failed=true;obj.relightUnavailable=true;host.dataset.reliefState='static';host.dataset.reliefNormal='unavailable';status.hidden=true;return;}
+     status.textContent='动态光照加载中…';host.dataset.reliefNormal='loading';
+     // Keep artwork decoded across retries; normal failures must recover independently.
+     // Own the image request so closing the card cancels pending normal loads too.
+     if(!obj.normalReady){await loadImage(obj.normalImage,obj.urls[1],obj);obj.normalReady=true;}
+     if(obj.disposed||failed){if(!obj.disposed){obj.relightUnavailable=true;host.dataset.reliefState='static';host.dataset.reliefNormal='unavailable';status.hidden=true;}return;}
+     if(obj.entries)obj.entries.forEach(gpu.release);
+     obj.entries=[gpu.acquire(obj.urls[0],base),gpu.acquire(obj.urls[1],obj.normalImage)];
      await Promise.all(obj.entries.map(e=>e.ready));if(obj.disposed)return;
-     obj.ready=true;render(obj,obj.x,obj.y);host.dataset.reliefState='ready';
+     obj.ready=true;render(obj,obj.x,obj.y);host.dataset.reliefState='ready';host.dataset.reliefNormal='ready';status.hidden=true;
     }catch(error){
      if(obj.disposed)return;
      obj.ready=false;canvas.hidden=true;host.dataset.reliefState='static';
-     if(!obj.artReady){base.hidden=true;host.dataset.reliefArt='error';status.disabled=false;status.textContent='黄金卡面未加载，点此重试';}
+     if(obj.entries){obj.entries.forEach(gpu.release);obj.entries=null;}
+     if(!obj.artReady){base.hidden=true;host.dataset.reliefArt='error';status.hidden=false;status.disabled=false;status.textContent='黄金卡面未加载，点此重试';}
+     else if(!obj.normalReady&&!obj.relightUnavailable){host.dataset.reliefNormal='error';status.hidden=false;status.disabled=false;status.textContent='动态光照未加载，点此重试';}
+     else{obj.relightUnavailable=true;host.dataset.reliefNormal='unavailable';status.hidden=true;}
     }finally{obj.loading=false;}
    })();return obj.readyPromise;
   };
@@ -172,7 +182,7 @@
  }
  function setLight(host,amount){for(const o of live)if(o.host===host){o.light=Math.max(-1,Math.min(1,amount));render(o,o.x,o.y);}}
  function dispose(o){if(!o||o.disposed)return;o.disposed=true;live.delete(o);for(const cancel of o.loads)cancel();if(o.observer)o.observer.disconnect();if(o.entries)o.entries.forEach(gpu.release);o.canvas.width=1;o.canvas.height=1;}
- const resume=()=>{if(document.hidden)return;for(const o of live)if(o.host.isConnected&&!o.artReady&&!o.loading)o.retry()};
- global.addEventListener('online',resume);document.addEventListener('visibilitychange',resume);
- global.ReliefCard={prepare,render,dispose,setLight,can:host=>!!recipe(host),stats:()=>({instances:live.size,textures:gpu?gpu.textures.size:0,webgl:!!gpu&&!failed})};
+ const resume=()=>{if(document.hidden)return;for(const o of live)if(o.host.isConnected&&!o.ready&&!o.loading&&(!o.artReady||!o.relightUnavailable))o.retry()};
+ global.addEventListener('online',resume);global.addEventListener('focus',resume);document.addEventListener('visibilitychange',resume);
+ global.ReliefCard={prepare,render,dispose,setLight,loadImage,can:host=>!!recipe(host),stats:()=>({instances:live.size,textures:gpu?gpu.textures.size:0,webgl:!!gpu&&!failed})};
 })(window);
