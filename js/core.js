@@ -256,7 +256,11 @@ function normalizeSave(data) {
 function load() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (!raw) return freshSave();
+    if (!raw) {
+      // Removing the save starts a new run, including both startup gifts.
+      try { localStorage.removeItem(FGO_GOLD_GIFT_RECEIPT); } catch (_) {}
+      return freshSave();
+    }
     const data = JSON.parse(raw);
     if (!data || data.v !== 1) return freshSave();
     return normalizeSave(data);
@@ -876,7 +880,11 @@ function importSave(text) {
     return true;
   } catch (e) { return false; }
 }
-function resetSave() { save = freshSave(); persist(); }
+function resetSave() {
+  try { localStorage.removeItem(FGO_GOLD_GIFT_RECEIPT); } catch (_) {}
+  save = freshSave();
+  persist();
+}
 
 window.Core = {
   DATA, TIERS, CHARS, GAMES, CHAR_BY_ID, TIER_CHARS, GAME_CHARS,

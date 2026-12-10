@@ -1483,6 +1483,7 @@ function openClearDialog() {
     + '<p><b>这一步会清空本机的全部收藏数据。</b></p>'
     + '<ul class="danger-list"><li>已收录的角色与形态</li><li>已解锁的皮肤</li><li>特殊卡副本</li><li>星屑、等级、经验与自选次数</li><li>卡包、礼物码与成就</li></ul>'
     + '<p class="dim-note">存档只存在这台设备上，无法恢复。建议先在图鉴里用「导出存档」留一份备份。</p>'
+    + '<p class="dim-note">清除后可重新领取「八酱的礼物」和 20 次 FGO 十连赠礼。</p>'
     + '<div class="dialog-actions"><button type="button" class="btn ghost" id="clearCancel">取消</button>'
     + '<button type="button" class="btn danger" id="clearStep1">继续</button></div>'
     + '</div>', root => {
@@ -1497,12 +1498,15 @@ function openClearDialog() {
         r2.querySelector('#clearStep2Cancel').addEventListener('click', closeDialog);
         r2.querySelector('#clearStep2').addEventListener('click', () => {
           C.resetSave();
+          C.claimWelcomeGift();
+          C.claimFgoGoldGift();
           closeDialog();
           toast('存档已清除');
           state.results = [];
           show('home');
           renderHome();
           refreshBadge();
+          showStartupGifts();
         });
       });
     });
@@ -1700,10 +1704,11 @@ function openNotice() {
   });
 }
 function openReleaseNotes() {
-  openDialog('更新日志 · 1.4.1', '<div class="notice">'
+  openDialog('更新日志 · 1.4.2', '<div class="notice">'
     + '<p class="mini-note">2026年12月10日</p>'
     + '<p class="notice-lead"><strong>目前仅 FGO 拥有特殊卡，且只有黄金一种；其他 IP 暂未开放特殊卡。</strong></p>'
     + '<ul class="notice-list plain">'
+    + '<li>主动清除或重置存档后，可重新领取八酱赠礼和 20 次 FGO 十连赠礼；普通刷新不会重复领取。</li>'
     + '<li>黄金池更新为 312 张人工通过卡面，待返工 7 张暂不开放。</li>'
     + '<li>独立更新赠礼：20 次 FGO 十连，共 200 抽；与「八酱的礼物」分别领取。</li>'
     + '<li>在原卡基础上独立以 1/20 判定黄金；重复黄金随机换为同游戏未获得的黄金卡，集齐后保留重复。</li>'
@@ -1722,7 +1727,7 @@ function openSettings() {
     + '<button type="button" class="btn ghost small" id="impBtn">导入存档</button>'
     + '<button type="button" class="btn ghost small" id="resetBtn">重置存档</button>'
     + '<button type="button" class="btn ghost small" id="noticeBtn">数据来源与声明</button><button type="button" class="btn ghost small" id="ownedGoldBtn">已获得黄金卡</button>'
-    + '<button type="button" class="btn ghost small" id="releaseNotesBtn">更新日志 · 1.4.1</button></div>'
+    + '<button type="button" class="btn ghost small" id="releaseNotesBtn">更新日志 · 1.4.2</button></div>'
     + '<textarea id="saveBox" class="save-box" rows="4" placeholder="导出后存档会显示在这里；导入时把存档粘贴到这里再点「导入存档」"></textarea>'
     + '<p class="mini-note">角色资料来自各游戏中文维基。六维为资料热度指标（同游戏内相对值），不是官方实力设定。立绘版权归各自权利人所有，仅供本地收藏展示。<br>网页版联网下载资源，存档保存在当前浏览器——详见「数据来源与声明」。</p></div>';
   openDialog('设置', html, root => {
@@ -1744,9 +1749,13 @@ function openSettings() {
     root.querySelector('#resetBtn').addEventListener('click', () => {
       if (!window.confirm('确定要清空全部收藏与进度吗？此操作无法撤销。')) return;
       C.resetSave();
+      C.claimWelcomeGift();
+      C.claimFgoGoldGift();
       toast('已重置');
       closeDialog();
       show('home');
+      state.results = [];
+      showStartupGifts();
     });
   });
 }
@@ -1920,7 +1929,7 @@ function showStartupGifts() {
     });
     dialogAfterClose=()=>{C.save.welcomeGift.shown=true;C.persist();showStartupGifts();};
   }else if(C.save.campaignGifts[C.FGO_GOLD_GIFT_ID]?.claimed&&!C.save.campaignGifts[C.FGO_GOLD_GIFT_ID].shown){
-    openDialog('FGO 黄金卡更新赠礼','<div class="stack"><p><b>20 次 FGO 十连，共 200 抽</b>已放入卡包收藏。</p><p class="mini-note">本次赠礼与「八酱的礼物」独立，每份存档在此浏览器只发放一次。</p><button type="button" class="btn primary" id="fgoGoldGiftOk">收下礼物</button></div>',root=>{
+    openDialog('FGO 黄金卡更新赠礼','<div class="stack"><p><b>20 次 FGO 十连，共 200 抽</b>已放入卡包收藏。</p><p class="mini-note">本次赠礼与「八酱的礼物」独立。同一份存档仅发放一次，清除存档后可重新领取。</p><button type="button" class="btn primary" id="fgoGoldGiftOk">收下礼物</button></div>',root=>{
       root.querySelector('#fgoGoldGiftOk').addEventListener('click',closeDialog);
     });
     dialogAfterClose=()=>{C.markFgoGoldGiftShown();if(!noticeSeen())openNotice();};
