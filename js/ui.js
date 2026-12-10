@@ -73,6 +73,7 @@ function closeDialog() {
 window.__appNav = {
   show: show,
   ownedGold: openOwnedGold,
+  isBusy: () => state.busy || packState.opening || !!packState.grip || !!C.save.pending || $('#resultView').classList.contains('revealing'),
   back: function () {
     const d = $('#dialog');
     if (d && !d.hidden) { closeDialog(); return true; }
@@ -546,12 +547,32 @@ function pendingTier() {
   for (const c of p.cards) if (c.tier > t) t = c.tier;
   return t;
 }
+// Warm only the already determined pulls; never download an unowned gold pool.
+const pullImages=new Map();
+function warmPulls(cards){
+  for(const r of cards.slice(0,3)){
+    const c=r.char||C.CHAR_BY_ID.get(r.id);if(!c)continue;
+    const skin=r.skin!=null&&r.skin>=0;
+    const urls=[skin?imgOfSkin(c,r.skin):imgOf(c,r.form||0)];
+    if(r.special==='gold'&&C.GOLD_CARDS[c.id]){
+      const g=C.GOLD_CARDS[c.id];urls.push('assets/materials/'+g.base,'assets/materials/'+g.normal);
+    }
+    for(const url of urls)if(url&&!pullImages.has(url)){
+      const image=new Image();image.decoding='async';image.fetchPriority='high';
+      const promise=new Promise(resolve=>{image.onload=()=>resolve(true);image.onerror=()=>{pullImages.delete(url);resolve(false)}});
+      pullImages.set(url,{image,promise});image.src=url;
+    }
+  }
+  // Keep a small decode window rather than retaining every opened card.
+  while(pullImages.size>24)pullImages.delete(pullImages.keys().next().value);
+}
 function ensurePending() {
   const s = C.save;
   if (!s.pending) {
     if (!C.hasPack()) { toast('卡包用完了，去市场领一些'); return false; }
     C.drawPack(s.cur);
   }
+  warmPulls(s.pending.cards);
   packState.tier = pendingTier();
   return true;
 }
@@ -1057,7 +1078,7 @@ async function flipCard(el, r, i, single, quick) {
     const seed=(C.CHARS.indexOf(r.char)+1)*2654435761%4294967296;
     const inst=window.SpecialFinish.mount(special,M.now(),r.special,seed,{reduced:REDUCED});
     special._goldInstance=inst;
-    if(inst.nativeCoat?.readyPromise) await inst.nativeCoat.readyPromise;
+
   }
   stage.dataset.phase='sealed';
   if(!REDUCED)await sleep(100);
@@ -1090,6 +1111,11 @@ async function flipCard(el, r, i, single, quick) {
   if(big&&!REDUCED){FX.afterglow(cx,cy,tier,850,b.width,b.height);el.classList.add('landed');sweepCard(el);}
   if(special&&window.SpecialFinish){
     stage.dataset.phase='ur-hold';
+    const coat=special._goldInstance?.nativeCoat;
+    if(coat?.readyPromise&&!coat.ready){
+      if(caption)caption.innerHTML='<span>UR</span><b>正在加载卡面…</b>';
+      await coat.readyPromise;
+    }
     if(caption)caption.innerHTML='<span>UR</span><b>命运已至</b>';
     const transform=()=>{
       stage.dataset.phase='transmuting';stage.dataset.finish='gold';
@@ -1106,6 +1132,7 @@ async function flipCard(el, r, i, single, quick) {
 }
 
 async function reveal(results, gained, pickers, opts = {}) {
+  warmPulls(results);
   $('#resultView').classList.toggle('gold-result',results.some(r=>r.special==='gold'));
   $('#resultCards').innerHTML = '';
   $('#resultView').classList.add('revealing');
@@ -1143,6 +1170,7 @@ async function reveal(results, gained, pickers, opts = {}) {
     await packExit(REDUCED ? 100 : 380);
     const memory=document.createElement('div');memory.className='reveal-memory';memory.id='revealMemory';memory.setAttribute('aria-hidden','true');$('#resultCards').before(memory);
     for (let i = 0; i < results.length; i++) {
+      warmPulls(results.slice(i,i+3));
       const r = results[i], c = r.char;
       $('#revealIndex').textContent = String(i + 1).padStart(2, '0');
       $('#revealProgress').style.width = (i / results.length * 100) + '%';
