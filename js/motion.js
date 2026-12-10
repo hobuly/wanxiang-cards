@@ -246,7 +246,7 @@ function spring(el, props, o = {}) {
       apply(node);
       if (!moving) { settled = true; running.delete(job); res(); }
     };
-    if (o.from) { const s = stateOf(node); for (const key in o.from) { s[key] = o.from[key]; v[key] = 0; } apply(node); }
+    if (o.from) { const s = stateOf(node), v = node.__mv; for (const key in o.from) { s[key] = o.from[key]; v[key] = 0; } apply(node); }
     pump(job);
     setTimeout(() => { if (!settled) { running.delete(job); const s = stateOf(node); for (const key of keys) { s[key] = props[key]; delete node.__mv[key]; } apply(node); res(); } }, delay + 2400);
   })));

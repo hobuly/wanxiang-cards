@@ -1,6 +1,6 @@
 /* Offline app shell, lazy image caching and resumable full download. */
 'use strict';
-const BUILD = 'ce2bf2edc62fac';
+const BUILD = '0baf80213b65f2';
 const SHELL = 'wanxiang-shell-' + BUILD;
 const MEDIA = 'wanxiang-media-v1';
 const ROOT = self.registration.scope;
@@ -8,10 +8,10 @@ let listPromise, downloading = false, cancelled = false;
 const list = () => listPromise || (listPromise = fetch(new URL('offline-assets.json', ROOT), {cache:'no-store'}).then(r => {if(!r.ok)throw Error('资源目录加载失败');return r.json()}));
 const absolute = p => new URL(p, ROOT).href;
 const key = item => {const u=new URL(item.path,ROOT);u.searchParams.set('__rev',item.hash);return u.href};
-const fetchItem = async item => {
+const fetchItem = async (item,reload=false) => {
   let r;
   for(let attempt=0;attempt<3;attempt++){
-    try{r=await fetch(absolute(item.path),{cache:item.shell?'no-cache':'default'});if(r.status>=500)throw Error('资源暂时无法下载');break}
+    try{r=await fetch(absolute(item.path),{cache:item.shell?'no-cache':reload||attempt?'reload':'default'});if(r.status>=500)throw Error('资源暂时无法下载');break}
     catch(error){if(attempt===2)throw error;await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)))}
   }
   if(!r.ok || r.type==='opaque')throw Error('资源下载失败');
@@ -27,9 +27,9 @@ const verified = async item => verifyResponse(item,await fetchItem(item));
 const inflight=new Map();
 // Stream the network body to the browser immediately; verify/store a clone in
 // the background. Concurrent DOM/base/texture requests share one transfer.
-function beginMedia(item){
+function beginMedia(item,reload=false){
   if(inflight.has(item.path))return inflight.get(item.path);
-  const entry={response:fetchItem(item)};
+  const entry={response:fetchItem(item,reload)};
   entry.stored=entry.response.then(async response=>{
     await verifyResponse(item,response);
     const cache=await caches.open(MEDIA);await cache.put(key(item),response.clone());
@@ -77,14 +77,14 @@ self.addEventListener('fetch',event=>{
     if(event.request.mode==='navigate'){
       const r=await shell.match(absolute('index.html'));return r||fetch(event.request);
     }
-    url.search='';url.hash='';
+    const reload=url.searchParams.has('__retry');url.search='';url.hash='';
     const item=(await index()).get(url.href);
     if(item?.shell)return await shell.match(absolute(item.path))||fetch(event.request);
     if(url.href===absolute('offline-assets.json'))return await shell.match(url.href)||fetch(event.request);
     if(!item)return fetch(event.request);
     const cache=await caches.open(MEDIA),cached=await cache.match(key(item));if(cached)return cached;
     try{
-      const entry=beginMedia(item),response=await entry.response;
+      const entry=beginMedia(item,reload),response=await entry.response;
       const done=finishBackground;finishBackground=null;
       entry.stored.finally(done);
       return response.clone();

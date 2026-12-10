@@ -6,6 +6,34 @@
  const root='assets/materials/approved-relief/';
  const recipes={};
  const live=new Set();let gpu=null,failed=false;
+ // A missing gold image must never hide the last complete face.
+ function loadImage(image,url,owner){
+  return (async()=>{
+   for(let attempt=0;attempt<3;attempt++){
+    if(owner?.disposed)throw Error('Card disposed');
+    try{
+     await new Promise((resolve,reject)=>{
+      let settled=false;
+      const finish=error=>{if(settled)return;settled=true;clearTimeout(timer);image.onload=null;image.onerror=null;owner?.loads?.delete(cancel);error?reject(error):resolve()};
+      const cancel=()=>finish(Error('Card disposed'));
+      const timer=setTimeout(()=>finish(Error('Card image timeout')),12000);
+      owner?.loads?.add(cancel);
+      image.onload=()=>image.naturalWidth>0?finish():finish(Error('Empty card image'));
+      image.onerror=()=>finish(Error('Card image unavailable'));
+      const request=new URL(url,document.baseURI);if(attempt)request.searchParams.set('__retry',String(Date.now()));
+      image.src=request.href;
+     });
+     if(image.decode)await image.decode();
+     if(!image.naturalWidth||owner?.disposed)throw Error('Card image unavailable');
+     image.style.removeProperty('visibility');
+     return image;
+    }catch(error){
+     if(owner?.disposed||attempt===2)throw error;
+     await new Promise(resolve=>setTimeout(resolve,attempt?1000:350));
+    }
+   }
+  })();
+ }
  const vs='attribute vec2 position;varying vec2 uv;void main(){uv=vec2(position.x*.5+.5,.5-position.y*.5);gl_Position=vec4(position,0.,1.);}';
  const fs=`precision highp float;
  varying vec2 uv;
@@ -67,20 +95,23 @@
   const a=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
   const uniforms={};for(const k of ['colorMap','normalMap','pose','lightAngle','gold'])uniforms[k]=gl.getUniformLocation(program,k);
   const textures=new Map();
-  const acquire=url=>{
+  const acquire=(url,loadedImage)=>{
    let e=textures.get(url);if(e){e.refs++;return e;}
-   e={refs:1,texture:null};e.ready=new Promise((resolve,reject)=>{
-    const im=new Image();im.onload=()=>{try{
+   e={url,refs:1,texture:null};e.ready=(async()=>{
+    const im=loadedImage||await loadImage(new Image(),url);
+    try{
      const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
      // Mipmaps stop etched hair/cloth lines aliasing when a full card is phone-sized.
      const upload=document.createElement('canvas');upload.width=1024;upload.height=1024;
      const painter=upload.getContext('2d');painter.imageSmoothingEnabled=true;painter.imageSmoothingQuality='high';painter.drawImage(im,0,0,1024,1024);
      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,upload);gl.generateMipmap(gl.TEXTURE_2D);
-     upload.width=1;upload.height=1;e.texture=t;e.image=im;resolve(e);
-    }catch(error){reject(error);}};im.onerror=()=>reject(Error('Failed approved relief texture'));im.src=url;
-   });textures.set(url,e);return e;
+     upload.width=1;upload.height=1;e.texture=t;e.image=im;return e;
+    }catch(error){throw error;}
+   })();textures.set(url,e);
+   e.ready.catch(()=>{if(textures.get(url)===e)textures.delete(url)});
+   return e;
   };
-  const release=url=>{const e=textures.get(url);if(!e||--e.refs>0)return;textures.delete(url);e.ready.then(()=>gl.deleteTexture(e.texture),()=>{});};
+  const release=e=>{if(!e||--e.refs>0)return;if(textures.get(e.url)===e)textures.delete(e.url);e.ready.then(()=>gl.deleteTexture(e.texture),()=>{});};
   canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();failed=true;for(const o of live){o.canvas.hidden=true;o.host.dataset.reliefState='static';}});
   return {canvas,gl,uniforms,textures,acquire,release};
  }
@@ -92,14 +123,35 @@
  }
  function prepare(host,finish){
   const r=recipe(host,finish);if(!r)return null;
-  const portrait=host.querySelector('.card-portrait'),base=document.createElement('img');base.className='relief-base';base.alt='';base.setAttribute('aria-hidden','true');base.src=new URL(root+r.base,document.baseURI).href;
+  const portrait=host.querySelector('.card-portrait'),base=document.createElement('img');base.className='relief-base';base.alt='';base.setAttribute('aria-hidden','true');base.hidden=true;base.decoding='async';base.fetchPriority='high';
   const canvas=document.createElement('canvas');canvas.className='relief-relight';canvas.setAttribute('aria-hidden','true');canvas.hidden=true;
-  portrait.append(base,canvas);host.classList.add('approved-relief');host.dataset.reliefState='loading';
-  const obj={approved:true,host,p:portrait,base,canvas,ctx:canvas.getContext('2d'),finish,ready:false,disposed:false,x:.14,y:-.10,light:0};live.add(obj);
-  if(failed){host.dataset.reliefState='static';return obj;}
-  try{if(!gpu)gpu=init();}catch(e){failed=true;host.dataset.reliefState='static';return obj;}
-  obj.urls=[r.base,r.normal].map(n=>new URL(root+n,document.baseURI).href);obj.entries=obj.urls.map(gpu.acquire);
-  obj.readyPromise=Promise.all([...obj.entries.map(e=>e.ready),base.decode?.().catch(()=>{})]).then(()=>{if(obj.disposed)return;obj.ready=true;render(obj,obj.x,obj.y);host.dataset.reliefState='ready';}).catch(()=>{if(!obj.disposed)host.dataset.reliefState='static';});
+  const status=document.createElement('button');status.type='button';status.className='relief-recovery';status.setAttribute('aria-live','polite');
+  portrait.append(base,canvas,status);host.classList.add('approved-relief');host.dataset.reliefArt='loading';host.dataset.reliefState='loading';
+  const obj={approved:true,host,p:portrait,base,canvas,status,ctx:canvas.getContext('2d'),finish,ready:false,artReady:false,disposed:false,loads:new Set(),x:.14,y:-.10,light:0};live.add(obj);
+  obj.urls=[r.base,r.normal].map(n=>new URL(root+n,document.baseURI).href);
+  obj.retry=()=>{
+   if(obj.disposed)return Promise.resolve();if(obj.loading)return obj.readyPromise;
+   obj.loading=true;status.hidden=false;status.disabled=true;status.textContent='黄金卡面加载中…';host.dataset.reliefArt='loading';
+   obj.artPromise=loadImage(base,obj.urls[0],obj).then(()=>{
+    if(obj.disposed)return;
+    obj.artReady=true;base.hidden=false;host.dataset.reliefArt='ready';status.hidden=true;
+   });
+   obj.readyPromise=(async()=>{
+    try{
+     await obj.artPromise;if(obj.disposed)return;
+     if(failed||!obj.ctx){host.dataset.reliefState='static';return;}
+     try{if(!gpu)gpu=init();}catch(error){failed=true;host.dataset.reliefState='static';return;}
+     obj.entries=[gpu.acquire(obj.urls[0],base),gpu.acquire(obj.urls[1])];
+     await Promise.all(obj.entries.map(e=>e.ready));if(obj.disposed)return;
+     obj.ready=true;render(obj,obj.x,obj.y);host.dataset.reliefState='ready';
+    }catch(error){
+     if(obj.disposed)return;
+     obj.ready=false;canvas.hidden=true;host.dataset.reliefState='static';
+     if(!obj.artReady){base.hidden=true;host.dataset.reliefArt='error';status.disabled=false;status.textContent='黄金卡面未加载，点此重试';}
+    }finally{obj.loading=false;}
+   })();return obj.readyPromise;
+  };
+  status.addEventListener('click',event=>{event.stopPropagation();obj.retry()});obj.retry();
   obj.width=portrait.clientWidth;obj.height=portrait.clientHeight;
   if(global.ResizeObserver){obj.observer=new ResizeObserver(entries=>{const box=entries[0].contentRect;obj.width=box.width;obj.height=box.height;obj.drawKey='';render(obj,obj.x,obj.y);});obj.observer.observe(portrait);}
   return obj;
@@ -107,8 +159,8 @@
  function render(obj,x,y){
   if(!obj||obj.disposed)return;obj.x=x;obj.y=y;
   // Exact artwork at calibration, with no GPU resampling changing its fine grain.
+  if(!obj.ready||failed){obj.canvas.hidden=true;return;}
   obj.canvas.hidden=Math.abs(x-.14)<.0001&&Math.abs(y+.10)<.0001&&Math.abs(obj.light)<.0001;
-  if(!obj.ready||failed)return;
   const {canvas:c,gl,uniforms:u}=gpu,w=obj.width||obj.p.clientWidth,h=obj.height||obj.p.clientHeight;if(!w||!h)return;
   const scale=Math.min(global.devicePixelRatio||1,1.5),width=Math.min(768,Math.round(w*scale)),height=Math.round(width*h/w);
   const drawKey=[width,height,x.toFixed(3),y.toFixed(3),obj.light.toFixed(3)].join(':');if(obj.drawKey===drawKey)return;obj.drawKey=drawKey;
@@ -119,6 +171,8 @@
   gl.drawArrays(gl.TRIANGLES,0,6);obj.ctx.clearRect(0,0,width,height);obj.ctx.drawImage(c,0,0);
  }
  function setLight(host,amount){for(const o of live)if(o.host===host){o.light=Math.max(-1,Math.min(1,amount));render(o,o.x,o.y);}}
- function dispose(o){if(!o||o.disposed)return;o.disposed=true;live.delete(o);if(o.observer)o.observer.disconnect();if(o.urls)o.urls.forEach(gpu.release);o.canvas.width=1;o.canvas.height=1;}
+ function dispose(o){if(!o||o.disposed)return;o.disposed=true;live.delete(o);for(const cancel of o.loads)cancel();if(o.observer)o.observer.disconnect();if(o.entries)o.entries.forEach(gpu.release);o.canvas.width=1;o.canvas.height=1;}
+ const resume=()=>{if(document.hidden)return;for(const o of live)if(o.host.isConnected&&!o.artReady&&!o.loading)o.retry()};
+ global.addEventListener('online',resume);document.addEventListener('visibilitychange',resume);
  global.ReliefCard={prepare,render,dispose,setLight,can:host=>!!recipe(host),stats:()=>({instances:live.size,textures:gpu?gpu.textures.size:0,webgl:!!gpu&&!failed})};
 })(window);

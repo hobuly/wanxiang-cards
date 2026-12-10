@@ -116,3 +116,12 @@
 .material-card.universal-ready.original-mode .card-plate{background:#fffbff!important;height:20%!important;padding:9px 11px!important}
 .material-inspection #dialogContent>.stack:has(.universal-metal)>.card3d{width:min(78vw,450px,calc((100dvh - 330px)*.75))}
 @media(min-width:800px) and (min-height:600px){.material-inspection #dialogContent>.stack:has(.universal-metal)>.card3d{width:min(100%,calc((100dvh - 130px)*.75))}}
+
+/* Keep the complete original face until the replacement has decoded. */
+.material-card.approved-relief .relief-base[hidden]{display:none!important}
+.material-card.approved-relief:not([data-relief-art="ready"]) .card-portrait{background:radial-gradient(ellipse at 35% 22%,#fff,#ede9fa)!important}
+.material-card.approved-relief:not([data-relief-art="ready"]) .card-portrait>img:not(.relief-base){visibility:visible!important;filter:none!important}
+.material-card.approved-relief:not([data-relief-art="ready"]) .card-plate,.material-card.approved-relief:not([data-relief-art="ready"]) .card-serial,.material-card.approved-relief:not([data-relief-art="ready"]) .card-form,.material-card.approved-relief:not([data-relief-art="ready"]) .card-scrim,.material-card.approved-relief:not([data-relief-art="ready"]) .material-badge{visibility:visible!important}
+.relief-recovery{position:absolute;left:5%;right:5%;bottom:4%;z-index:30;padding:10px 12px;border:1px solid #e4c683;border-radius:10px;background:#211b14ed;color:#ffe3a1;font:600 12px/1.5 var(--font-body);text-align:center;pointer-events:auto;box-shadow:0 3px 14px #0003}
+.relief-recovery[hidden],.material-card.original-mode .relief-recovery,.craft-pending .relief-recovery{display:none!important}
+.relief-recovery:disabled{cursor:wait;opacity:.9}

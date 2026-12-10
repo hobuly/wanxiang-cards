@@ -1112,9 +1112,9 @@ async function flipCard(el, r, i, single, quick) {
   if(special&&window.SpecialFinish){
     stage.dataset.phase='ur-hold';
     const coat=special._goldInstance?.nativeCoat;
-    if(coat?.readyPromise&&!coat.ready){
+    if(coat?.artPromise&&!coat.artReady){
       if(caption)caption.innerHTML='<span>UR</span><b>正在加载卡面…</b>';
-      await coat.readyPromise;
+      await Promise.race([coat.artPromise.catch(()=>{}),sleep(6000)]);
     }
     if(caption)caption.innerHTML='<span>UR</span><b>命运已至</b>';
     const transform=()=>{
@@ -1898,7 +1898,7 @@ function bind() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dialog').hidden) closeDialog(); });
   document.addEventListener('error', e => {
     const t = e.target;
-    if (t && t.tagName === 'IMG' && t.closest('.card-portrait,.binder-thumb')) t.style.visibility = 'hidden';
+    if (t && t.tagName === 'IMG' && !t.classList.contains('relief-base') && t.closest('.card-portrait,.binder-thumb')) t.style.visibility = 'hidden';
   }, true);
   setInterval(tickMarket, 1000);
   setInterval(tickGift, 1000);
