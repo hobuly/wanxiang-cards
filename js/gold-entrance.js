@@ -54,7 +54,7 @@ function play(stage,card,host,onGold){
     tilt.style.transform='perspective(900px) rotateY('+pose+'deg) scale('+(1+.02*(1-ease(u/1200)))+')';
     if(u>=240&&u<=1000){const progress=ease((u-240)/760);host._inspectManual=true;host._viewX=.14;host._viewY=-.1;window.ReliefCard?.setLight(host,-.65+progress*1.3);lightFrames++;}
     else if(u>1000&&u<1400)window.ReliefCard?.setLight(host,.65*(1-ease((u-1000)/400)));
-    if(u>1450&&caption){caption.innerHTML='<span>UR · GOLD</span><b class="craft-found">黄金</b>';caption.style.opacity=String(clamp((u-1450)/250));}
+    if(u>1450&&caption){caption.innerHTML='<span>'+(stage.dataset.goldTier||'UR')+' · GOLD</span><b class="craft-found">黄金</b>';caption.style.opacity=String(clamp((u-1450)/250));}
    }
    field(t);if(t>=3200)finish();
   }

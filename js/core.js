@@ -46,17 +46,26 @@ const EXP_BY_TIER = [1, 1, 3, 8, 20, 50];
 const SHARD_BY_TIER = [1, 1, 3, 8, 20, 50];
 const PITY_SSR_EVERY = 30;
 const PITY_UR_EVERY = 90;
-/* 特殊卡仅黄金：已有对应卡面的UR，在抽出后以1/20概率转为默认形态黄金。
+/* 特殊卡仅黄金：先抽原卡，再以1/20概率转为已通过的默认形态黄金。
    FGO首次女性黄金保底按张后台累计，和SSR/UR逐张保底分别保存。 */
 const SPECIAL_RATE = 1 / 20;
 const SPECIALS = [{id:'gold',name:'黄金',w:1}];
 const SPECIAL_SUM = SPECIALS.reduce((a, s) => a + s.w, 0);
 const GOLD_CARDS = window.GOLD_CARDS || {};
+const GOLD_POOL = CHARS.filter(c => Object.prototype.hasOwnProperty.call(GOLD_CARDS,c.id));
+// Preserve the existing female UR starter guarantee separately from the natural pool.
 const FEMALE_GOLD_POOL = CHARS.filter(c => c.r === 5 && GOLD_CARDS[c.id]?.female && GAMES[c.g].id === 'fgo');
 const FGO_STARTER_MIN = 10, FGO_STARTER_MAX = 20;
 const starterTarget = () => FGO_STARTER_MIN + rnd(FGO_STARTER_MAX - FGO_STARTER_MIN + 1);
-const goldEligible = char => !!char && char.r === 5 && Object.prototype.hasOwnProperty.call(GOLD_CARDS,char.id);
+const goldEligible = char => !!char && Object.prototype.hasOwnProperty.call(GOLD_CARDS,char.id);
 const femaleGold = card => card.special === 'gold' && !!GOLD_CARDS[card.id]?.female;
+const FGO_GOLD_GIFT_ID = 'fgo-gold-20261210';
+const FGO_GOLD_GIFT_PACKS = 20;
+const FGO_GOLD_GIFT_CARDS = 10;
+const FGO_GOLD_GIFT_RECEIPT = STORE_KEY + ':gift:' + FGO_GOLD_GIFT_ID;
+function goldGiftReceipt() {
+  try { const r=JSON.parse(localStorage.getItem(FGO_GOLD_GIFT_RECEIPT));return r?.claimed===true?r:null; } catch (_) { return null; }
+}
 const BATCH_UNLOCK_LEVEL = 2;
 const SKIN_RATE = 0.15;         // 每次抽到皮肤的概率（皮肤与角色同档）
 const PICKER_EVERY = 3;         // 每升 3 级获得一次自选机会
@@ -123,6 +132,7 @@ function freshSave() {
     gamePity: {},
     goldStarter: { fgo: { version: 2, packs: 0, cards: 0, target: null, fulfilled: false } },
     welcomeGift: { claimed: false, shown: false },
+    campaignGifts: {},
     gamePackIds: GAMES.map(g => g.id),
     shards: 0,
     level: { lv: 1, exp: 0 },
@@ -140,6 +150,8 @@ let save = load();
    导入的 JSON 完全由用户控制，缺字段、null、负数都必须兜住 ——
    否则一份坏存档会写进 localStorage，把整个界面卡死（trophies:null 会让成就页直接崩）。 */
 function normalizeSave(data) {
+  // Keep the exact imported/loaded save before this release's migrations.
+  try { const key=STORE_KEY+':before-fgo-gold-20261210';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(data)); } catch (_) {}
   const s = Object.assign(freshSave(), data);
   const excluded = ['kancolle','klbq','gf2','hg2'];
   const removedId = id => excluded.some(game=>String(id).startsWith(game+':'));
@@ -155,7 +167,7 @@ function normalizeSave(data) {
   if (!obj(s.own)) s.own = {};
   if (!obj(s.sk)) s.sk = {};
   if (!obj(s.sp)) s.sp = {};
-  // Only UR gold remains active. A separate raw backup keeps old saves recoverable.
+  // Approved gold remains active at every original rarity. Keep old copies intact.
   const removedSpecials = {};
   for (const [id, raw] of Object.entries(s.sp)) {
     const kept = {}, removed = {};
@@ -181,6 +193,9 @@ function normalizeSave(data) {
   const target=Number(starter.target);
   s.goldStarter.fgo = { version:2, packs, cards, target:Number.isInteger(target)&&target>=10&&target<=20?target:null, fulfilled:starter.fulfilled===true };
   if(!obj(data.welcomeGift))s.welcomeGift={claimed:!!s.goldLabInitialized||Number(s.stats?.opened)>0||Object.keys(s.own).length>0,shown:!!s.goldLabInitialized||Number(s.stats?.opened)>0||Object.keys(s.own).length>0};
+  if (!obj(s.campaignGifts)) s.campaignGifts = {};
+  const receipt = goldGiftReceipt(), campaign = s.campaignGifts[FGO_GOLD_GIFT_ID];
+  if (receipt && !(obj(campaign) && campaign.claimed === true)) s.campaignGifts[FGO_GOLD_GIFT_ID] = Object.assign({},receipt);
   if (Object.entries(s.sp).some(([id,v]) => v.gold > 0 && GOLD_CARDS[id]?.female)) s.goldStarter.fgo.fulfilled = true;
   if (!obj(s.packs)) s.packs = {};
   if (!obj(s.trophies)) s.trophies = {};
@@ -354,11 +369,23 @@ function resolveSkin(char, i, ownership = save.own, skinOwnership = save.sk) {
   return { id: char.id, skin: i, form, kind: hasSkin ? 'skinDup' : 'skin', formStep };
 }
 
-/* 自然黄金判定不改变UR档位率；一次性的前10个FGO包女性黄金保底另行处理。
+/* 自然黄金判定不改变原卡抽取概率；既有10至20张FGO女性黄金保底另行处理。
    最终结果在撕包前写入pending，刷新、图鉴和收藏均不重判。 */
 function rollSpecial(char) {
   if (!goldEligible(char)) return null;
   return Math.random() < SPECIAL_RATE ? 'gold' : null;
+}
+
+function resolveGold(char, ownership, goldOwned) {
+  const original = char;
+  if (goldOwned.has(char.id)) {
+    const unseen = GOLD_POOL.filter(c => c.g === char.g && !goldOwned.has(c.id));
+    // With a complete collection, keep the earned duplicate rather than lose it.
+    if (unseen.length) char = pick(unseen);
+  }
+  const card = Object.assign(resolvePull(char,ownership),{tier:char.r,special:'gold',goldForm:0});
+  if (char.id !== original.id) card.goldReplacedFrom = original.id;
+  return card;
 }
 
 /* 生成一整包结果并写入 pending：撕包前落盘，刷新不会重抽 */
@@ -370,6 +397,7 @@ function drawPack(key) {
   // Preview each result against earlier cards in THIS pack. Actual collection
   // data stays unchanged until the sealed pending pack is settled.
   const ownership = Object.assign({}, save.own);
+  const goldOwned = new Set(Object.keys(save.sp).filter(id => save.sp[id]?.gold > 0));
   const skinOwnership = Object.fromEntries(Object.entries(save.sk).map(([id, skins]) => [id, skins.slice()]));
   const isFgoPack = kind.game != null && GAMES[kind.game].id === 'fgo';
   const starter = save.goldStarter.fgo;
@@ -387,18 +415,23 @@ function drawPack(key) {
       const char = pickChar(tier, kind);
       card = Object.assign(resolvePull(char, ownership), { tier: char.r });
     }
+    const originalTier = card.tier;
     const sp = rollSpecial(CHAR_BY_ID.get(card.id));
     if (sp) {
       // Gold is a default-form character card, never a recolored skin or evolved form.
-      card = Object.assign(resolvePull(CHAR_BY_ID.get(card.id),ownership),{tier:5,special:'gold',goldForm:0});
+      card = resolveGold(CHAR_BY_ID.get(card.id),ownership,goldOwned);
     }
+    let pityTier = originalTier;
     if (isFgoPack && femaleGold(card)) starterSatisfied = true;
     if (isFgoPack && !starterSatisfied && starter.cards + n + 1 >= starter.target) {
       if (!FEMALE_GOLD_POOL.length) throw new Error('FGO女性黄金卡池为空');
-      const char = pick(FEMALE_GOLD_POOL);
-      card = Object.assign(resolvePull(char,ownership),{tier:5,special:'gold',goldForm:0});
+      const unseen = FEMALE_GOLD_POOL.filter(c => !goldOwned.has(c.id));
+      const char = pick(unseen.length ? unseen : FEMALE_GOLD_POOL);
+      card = resolveGold(char,ownership,goldOwned);
+      pityTier = 5;
       starterSatisfied = true;
     }
+    if (card.special === 'gold') goldOwned.add(card.id);
     if (card.form != null) ownership[card.id] = card.form;
     if (card.skin != null) {
       const skins = skinOwnership[card.id] || (skinOwnership[card.id] = []);
@@ -414,8 +447,9 @@ function drawPack(key) {
     cards.push(card);
     // 皮肤与角色同档，保底按实际抽到的档位结算
     const pity = pityFor(kind);
-    pity.ur = card.tier === 5 ? 0 : pity.ur + 1;
-    pity.ssr = card.tier >= 4 ? 0 : pity.ssr + 1;
+    // A replacement's rarity must not consume another original card's pity.
+    pity.ur = pityTier === 5 ? 0 : pity.ur + 1;
+    pity.ssr = pityTier >= 4 ? 0 : pity.ssr + 1;
   }
   const ser = save.packSerial || (save.packSerial = {});
   const serial = (ser[key] || 0) + 1;
@@ -449,7 +483,7 @@ function settlePending() {
     }
     // A special copy remains collectible even when its ordinary duplicate
     // converts to shards. Material collection is independent of form progress.
-    if (c.special === 'gold' && char.r === 5) {
+    if (c.special === 'gold' && goldEligible(char)) {
       const byVar = save.sp[c.id] || (save.sp[c.id] = {});
       byVar[c.special] = (byVar[c.special] || 0) + 1;
       save.stats.special = (save.stats.special || 0) + 1;
@@ -808,6 +842,29 @@ function claimWelcomeGift(){
   save.welcomeGift={claimed:true,shown:false};persist();return true;
 }
 
+function claimFgoGoldGift() {
+  const claimed = save.campaignGifts[FGO_GOLD_GIFT_ID]?.claimed === true;
+  const receipt = goldGiftReceipt();
+  if (claimed || receipt) {
+    if (!claimed) save.campaignGifts[FGO_GOLD_GIFT_ID] = Object.assign({},receipt);
+    try { localStorage.setItem(FGO_GOLD_GIFT_RECEIPT,JSON.stringify(save.campaignGifts[FGO_GOLD_GIFT_ID])); } catch (_) {}
+    persist();return false;
+  }
+  const fgo=GAMES.findIndex(g=>g.id==='fgo');if(fgo<0)return false;
+  const key='game'+fgo+':'+FGO_GOLD_GIFT_CARDS;
+  save.packs[key]=(save.packs[key]||0)+FGO_GOLD_GIFT_PACKS;
+  save.campaignGifts[FGO_GOLD_GIFT_ID]={claimed:true,shown:false,packs:FGO_GOLD_GIFT_PACKS,cardsPerPack:FGO_GOLD_GIFT_CARDS,at:new Date().toISOString()};
+  persist();
+  try { localStorage.setItem(FGO_GOLD_GIFT_RECEIPT,JSON.stringify(save.campaignGifts[FGO_GOLD_GIFT_ID])); } catch (_) {}
+  return true;
+}
+
+function markFgoGoldGiftShown() {
+  const gift=save.campaignGifts[FGO_GOLD_GIFT_ID];if(!gift?.claimed)return;
+  gift.shown=true;persist();
+  try { localStorage.setItem(FGO_GOLD_GIFT_RECEIPT,JSON.stringify(gift)); } catch (_) {}
+}
+
 function exportSave() { return JSON.stringify(save); }
 function importSave(text) {
   try {
@@ -826,7 +883,8 @@ window.Core = {
   PACK_KINDS, EXCHANGE, TROPHIES, SHELF_TIER, BATCH_UNLOCK_LEVEL,
   BASE_WEIGHTS, TIER_WEIGHTS, GAME_WEIGHTS, GAME_TIERS, EXP_BY_TIER, SHARD_BY_TIER, PITY_SSR_EVERY, PITY_UR_EVERY, BASE_GIFT_N,
   SPECIALS, SPECIAL_RATE, GAME_CARD_REWARD, gamePlan, pityFor, tierWeights, allowedTiers, rollSpecial, pickChar,
-  GOLD_CARDS, FEMALE_GOLD_POOL, FGO_STARTER_MIN, FGO_STARTER_MAX, goldEligible, claimWelcomeGift,
+   GOLD_CARDS, GOLD_POOL, FEMALE_GOLD_POOL, FGO_STARTER_MIN, FGO_STARTER_MAX, goldEligible, claimWelcomeGift,
+   FGO_GOLD_GIFT_ID, FGO_GOLD_GIFT_PACKS, FGO_GOLD_GIFT_CARDS, claimFgoGoldGift, markFgoGoldGiftShown,
   get save() { return save; },
   persist, packKind, packCards, ownedPacks, hasPack, canBatch,
   drawPack, settlePending, expNeed, addExp, tierWeights, allowedTiers,

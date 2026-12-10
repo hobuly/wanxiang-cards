@@ -1,6 +1,6 @@
 /* Offline app shell, lazy image caching and resumable full download. */
 'use strict';
-const BUILD = '0df21d56ce22e1';
+const BUILD = '077e4064f565d9';
 const SHELL = 'wanxiang-shell-' + BUILD;
 const MEDIA = 'wanxiang-media-v1';
 const ROOT = self.registration.scope;

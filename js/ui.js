@@ -52,12 +52,13 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, 2400);
 }
-let inspectCleanup = null;
+let inspectCleanup = null, dialogAfterClose = null;
 function clearInspection() {
   if (inspectCleanup) { inspectCleanup(); inspectCleanup = null; }
   $('#dialog').classList.remove('material-inspection');
 }
 function openDialog(title, html, onMount) {
+  dialogAfterClose = null;
   clearInspection();
   $('#dialogTitle').textContent = title;
   $('#dialogContent').innerHTML = html;
@@ -65,9 +66,11 @@ function openDialog(title, html, onMount) {
   if (onMount) onMount($('#dialogContent'));
 }
 function closeDialog() {
+  const next = dialogAfterClose;dialogAfterClose = null;
   clearInspection();
   $('#dialog').hidden = true;
   $('#dialogContent').innerHTML = '';
+  if (next) queueMicrotask(next);
 }
 /* 外部壳（Android WebView）用的导航钩子：手机返回键依次「关弹窗 → 回主页 → 退出应用」 */
 window.__appNav = {
@@ -1116,7 +1119,8 @@ async function flipCard(el, r, i, single, quick) {
       if(caption)caption.innerHTML='<span>UR</span><b>正在加载卡面…</b>';
       await Promise.race([coat.artPromise.catch(()=>{}),sleep(6000)]);
     }
-    if(caption)caption.innerHTML='<span>UR</span><b>命运已至</b>';
+    stage.dataset.goldTier=TIERS[tier].k;
+    if(caption)caption.innerHTML='<span>'+esc(TIERS[tier].k)+'</span><b>命运已至</b>';
     const transform=()=>{
       stage.dataset.phase='transmuting';stage.dataset.finish='gold';
       if(special._goldInstance)special._goldInstance.revealMs=M.now();
@@ -1125,7 +1129,7 @@ async function flipCard(el, r, i, single, quick) {
     if(REDUCED){await sleep(160);transform();await sleep(180);}
     else await window.GoldEntrance.play(stage,el,special,transform);
     stage.dataset.phase='craft';special.classList.remove('gold-awakening');
-    if(caption)caption.innerHTML='<span>UR · GOLD</span><b class="craft-found">黄金</b>';
+    if(caption)caption.innerHTML='<span>'+esc(TIERS[tier].k)+' · GOLD</span><b class="craft-found">黄金</b>';
 
   }
   if(r.kind==='skin'){startFoilSpin();if(!REDUCED&&!special)FX.sfx('shimmer');}
@@ -1524,8 +1528,8 @@ function openSpecialOverview() {
       + '<span class="sp-ov-n">' + (have ? n + ' 张' : '未获得') + '</span></div>';
   }).join('');
   openDialog('特殊卡', '<div class="stack">'
-    + '<p class="dim-note">抽到可用黄金卡面的 UR 后，以 1/20 的概率觉醒为黄金卡。'
-    + '特殊卡只保留黄金，目前收录 FGO 209 位默认形态黄金卡。普通卡与黄金副本分别收藏。</p>'
+    + '<p class="dim-note">先抽原卡，再以 1/20 的概率觉醒为对应黄金卡，不限原卡稀有度。'
+    + '目前收录 FGO ' + Object.keys(C.GOLD_CARDS).length + ' 位已通过的默认形态黄金卡。重复黄金会随机替换为同游戏中尚未获得的黄金卡；全部集齐后保留重复黄金。普通卡与黄金副本分别收藏。</p>'
     + '<div class="sp-ov-total"><b>' + total + '</b><span>张特殊卡 · ' + got.length + ' / ' + ids.length + ' 种材质</span></div>'
     + '<div class="sp-ov-list">' + rows + '</div>'
     + '</div>');
@@ -1608,8 +1612,8 @@ function openOdds() {
     + '<p class="mini-note">专属包每张获得 ' + C.GAME_CARD_REWARD + ' 经验，满形态后的重复卡转化为 ' + C.GAME_CARD_REWARD + ' 星屑；综合包仍按稀有度奖励。各作收录档位与保底进度：' + esc(cover) + '。</p>'
     + '<p class="mini-note">综合包当前保底计数：SSR ' + s.pity.ssr + ' / ' + C.PITY_SSR_EVERY + '，UR ' + s.pity.ur + ' / ' + C.PITY_UR_EVERY
     + '。重复抽到的角色会逐级解锁形态，满形态后再抽到才转化为星屑。</p>'
-    + '<p class="mini-note">黄金自然概率＝该包抽出对应 UR 的概率 × 1/20。先揭晓 UR，再觉醒为黄金；特殊卡只保留黄金。'
-    + '当前黄金池为 FGO 209 位默认形态，进阶形态和皮肤不套用黄金卡面。可在图鉴的「特殊卡」里查看收藏。</p></div>';
+    + '<p class="mini-note">黄金自然概率＝该包抽出对应原卡的概率 × 1/20，不限原卡稀有度。先抽原卡，再判定黄金；只有已通过的黄金卡面参与。'
+    + '当前黄金池为 FGO ' + Object.keys(C.GOLD_CARDS).length + ' 位默认形态。重复黄金随机替换为同游戏中尚未获得的黄金卡；集齐后保留重复黄金。进阶形态和皮肤不套用黄金卡面。可在图鉴的「特殊卡」里查看收藏。</p></div>';
   openDialog('等级与概率', html);
 }
 function openPicker() {
@@ -1696,10 +1700,13 @@ function openNotice() {
   });
 }
 function openReleaseNotes() {
-  openDialog('更新日志 · 1.4.0', '<div class="notice">'
-    + '<p class="mini-note">2026年12月9日</p>'
+  openDialog('更新日志 · 1.4.1', '<div class="notice">'
+    + '<p class="mini-note">2026年12月10日</p>'
     + '<p class="notice-lead"><strong>目前仅 FGO 拥有特殊卡，且只有黄金一种；其他 IP 暂未开放特殊卡。</strong></p>'
     + '<ul class="notice-list plain">'
+    + '<li>黄金池更新为 312 张人工通过卡面，待返工 7 张暂不开放。</li>'
+    + '<li>独立更新赠礼：20 次 FGO 十连，共 200 抽；与「八酱的礼物」分别领取。</li>'
+    + '<li>在原卡基础上独立以 1/20 判定黄金；重复黄金随机换为同游戏未获得的黄金卡，集齐后保留重复。</li>'
     + '<li>新增 FGO 黄金卡及专属出场演出。</li>'
     + '<li>新玩家首次可领取「八酱的礼物」：20 个 FGO 卡包。</li>'
     + '<li>所有种类卡包支持连开，2 级解锁。</li>'
@@ -1715,7 +1722,7 @@ function openSettings() {
     + '<button type="button" class="btn ghost small" id="impBtn">导入存档</button>'
     + '<button type="button" class="btn ghost small" id="resetBtn">重置存档</button>'
     + '<button type="button" class="btn ghost small" id="noticeBtn">数据来源与声明</button><button type="button" class="btn ghost small" id="ownedGoldBtn">已获得黄金卡</button>'
-    + '<button type="button" class="btn ghost small" id="releaseNotesBtn">更新日志 · 1.4.0</button></div>'
+    + '<button type="button" class="btn ghost small" id="releaseNotesBtn">更新日志 · 1.4.1</button></div>'
     + '<textarea id="saveBox" class="save-box" rows="4" placeholder="导出后存档会显示在这里；导入时把存档粘贴到这里再点「导入存档」"></textarea>'
     + '<p class="mini-note">角色资料来自各游戏中文维基。六维为资料热度指标（同游戏内相对值），不是官方实力设定。立绘版权归各自权利人所有，仅供本地收藏展示。<br>网页版联网下载资源，存档保存在当前浏览器——详见「数据来源与声明」。</p></div>';
   openDialog('设置', html, root => {
@@ -1731,7 +1738,7 @@ function openSettings() {
     root.querySelector('#ownedGoldBtn').addEventListener('click',openOwnedGold);
     root.querySelector('#impBtn').addEventListener('click', () => {
       if (!box.value.trim()) { toast('请先粘贴存档内容'); return; }
-      if (C.importSave(box.value)) { toast('导入成功'); closeDialog(); show('home'); }
+      if (C.importSave(box.value)) { C.claimFgoGoldGift();toast('导入成功'); closeDialog(); show('home');showStartupGifts(); }
       else toast('存档格式不正确');
     });
     root.querySelector('#resetBtn').addEventListener('click', () => {
@@ -1906,8 +1913,22 @@ function bind() {
 }
 
 /* ---------- 启动 ---------- */
+function showStartupGifts() {
+  if(C.save.welcomeGift?.claimed&&!C.save.welcomeGift.shown){
+    openDialog('八酱的礼物','<div class="stack"><p>送你 <b>20 个 FGO 卡包</b>，祝你开包好运！</p><button type="button" class="btn primary" id="welcomeGiftOk">收下礼物</button></div>',root=>{
+      root.querySelector('#welcomeGiftOk').addEventListener('click',closeDialog);
+    });
+    dialogAfterClose=()=>{C.save.welcomeGift.shown=true;C.persist();showStartupGifts();};
+  }else if(C.save.campaignGifts[C.FGO_GOLD_GIFT_ID]?.claimed&&!C.save.campaignGifts[C.FGO_GOLD_GIFT_ID].shown){
+    openDialog('FGO 黄金卡更新赠礼','<div class="stack"><p><b>20 次 FGO 十连，共 200 抽</b>已放入卡包收藏。</p><p class="mini-note">本次赠礼与「八酱的礼物」独立，每份存档在此浏览器只发放一次。</p><button type="button" class="btn primary" id="fgoGoldGiftOk">收下礼物</button></div>',root=>{
+      root.querySelector('#fgoGoldGiftOk').addEventListener('click',closeDialog);
+    });
+    dialogAfterClose=()=>{C.markFgoGoldGiftShown();if(!noticeSeen())openNotice();};
+  }else if(!noticeSeen())openNotice();
+}
 async function init() {
   C.claimWelcomeGift();
+  C.claimFgoGoldGift();
   bind();
   PACK3D.setReduced(REDUCED);
   if (PACK3D.init($('#pack3d'), $('#mouthFx'))) document.body.classList.add('gl-pack');
@@ -1921,12 +1942,7 @@ async function init() {
   FX.setSound(C.save.settings.sound);
   show('home');
   if (C.save.pending) toast('有一包已经拆到一半，点击卡包继续');
-  if(C.save.welcomeGift?.claimed&&!C.save.welcomeGift.shown){
-    openDialog('八酱的礼物','<div class="stack"><p>送你 <b>20 个 FGO 卡包</b>，祝你开包好运！</p><button type="button" class="btn primary" id="welcomeGiftOk">收下礼物</button></div>',root=>{
-      root.querySelector('#welcomeGiftOk').addEventListener('click',closeDialog);
-    });
-    C.save.welcomeGift.shown=true;C.persist();
-  }else if (!noticeSeen()) openNotice();
+  showStartupGifts();
 }
 
 
